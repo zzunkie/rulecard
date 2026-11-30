@@ -4,6 +4,8 @@ Calls for entries (hackathons, grants, challenges) publish their rules in severa
 
 A Rulecard is a call's rules published as open data next to the call page, with an agent that answers from the official text. It follows the Open Agentic Web MVP spec: an `agent-manifest.json`, a Neuro SAN agent network in JSON and a `links.json`, all static files that run in the visitor's browser on the visitor's own model.
 
+Live sites: [Rulecard Desk](https://rulecard-desk.vercel.app/), [Rulecard Builder](https://rulecard-builder.vercel.app/), [Interop Lab](https://rulecard-lab.vercel.app/), and the example calls [Harborline](https://rulecard-harborline.vercel.app/), [Northfield](https://rulecard-northfield.vercel.app/), [Riverton](https://rulecard-riverton.vercel.app/) and [Lantern](https://rulecard-lantern.vercel.app/), each on its own origin.
+
 This repository holds three sites and four example calls:
 
 - Rulecard Builder (`builder/`) is for organizers. Paste the documents; the assistant drafts the Rulecard and lists every place where the documents disagree, quoting both. The page checks every quote word for word against the documents before it accepts the draft. The organizer decides which text applies, then downloads the files.
@@ -22,6 +24,8 @@ tools/serve-local.sh              # serves each site on its own port
 ```
 
 Then open the desk at http://127.0.0.1:8100/, the builder at http://127.0.0.1:8105/ and the lab at http://127.0.0.1:8106/. The example calls are on ports 8101 to 8104. The table in the desk needs no AI key; the assistants need a key from any provider the runtime supports, or a free OpenRouter connection, set in "AI model settings".
+
+To deploy your own copy, add an environment to `sites.json`, then run `node tools/assemble.mjs <env>` and `node tools/deploy.mjs <env>` (Vercel, one project per site).
 
 ## How it is built
 
