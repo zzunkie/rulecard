@@ -1,0 +1,10 @@
+{
+  "name": "rulecard",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "for d in calls/*/; do node tools/build-rulecard.mjs \"$d\" || exit 1; done",
+    "test": "node --test test/*.test.mjs"
+  }
+}

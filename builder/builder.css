@@ -1,0 +1,31 @@
+.steps { max-width: 1040px; margin: 0 auto; padding: 16px 24px 64px; display: grid; gap: 36px; }
+.steps h2 { font-size: 20px; margin: 0 0 8px; padding-top: 12px; border-top: 2px solid var(--fg); }
+.steps h3 { font-size: 16px; margin: 16px 0 8px; }
+.steps h4 { font-size: 14px; margin: 0 0 6px; }
+.doc-editor { margin-bottom: 16px; }
+.doc-head { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; }
+.doc-head input { flex: 1; font: inherit; font-weight: 600; padding: 6px 8px; border: 1px solid #9ca3af; border-radius: 6px; }
+.doc-editor textarea { width: 100%; font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 8px; border: 1px solid #9ca3af; border-radius: 6px; resize: vertical; }
+button.secondary { background: #fff; color: var(--accent); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.difference { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.difference .item { font-weight: 600; margin: 0 0 6px; }
+.quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+.quotes blockquote { margin: 0; }
+fieldset.choice { border: 0; padding: 0; margin: 10px 0 0; display: flex; gap: 6px 18px; flex-wrap: wrap; align-items: center; font-size: 14px; }
+fieldset.choice legend { font-weight: 600; padding: 0; float: left; margin-right: 6px; }
+fieldset.choice label { display: flex; gap: 6px; align-items: center; }
+.values-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; font-size: 14px; }
+.values-grid ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+table.samples { font-size: 14px; }
+table.samples td { padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.publish-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; max-width: 760px; }
+.publish-fields label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+.publish-fields input { font: inherit; font-weight: 400; padding: 6px 8px; border: 1px solid #9ca3af; border-radius: 6px; }
+.files { margin: 0 0 12px; padding-left: 18px; font-size: 14px; }
+.steps .assistant { grid-column: auto; margin-top: 0; }
+@media (max-width: 700px) {
+  .steps { padding-left: 16px; padding-right: 16px; }
+  .values-grid, .publish-fields { grid-template-columns: 1fr; }
+}
+.top { max-width: 1040px; }

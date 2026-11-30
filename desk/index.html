@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rulecard Desk</title>
+    <meta name="description" content="Check several calls for entries against your own situation, from each organizer's official Rulecard.">
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="assistant.css">
+    <script type="module" src="desk.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <h1>Rulecard Desk</h1>
+      <p class="lede">Every call you are considering in one table: whether you can enter, when it closes in your time, and what to submit. Each answer comes from the organizer's own Rulecard and quotes the official text.</p>
+    </header>
+
+    <main class="layout">
+      <section class="you" aria-labelledby="you-heading">
+        <h2 id="you-heading">Your situation</h2>
+        <p class="note">Kept in this browser only. It is not sent to organizers or to the AI.</p>
+        <form id="profile" autocomplete="off">
+          <label>Country you live in
+            <select name="country"><option value="">Choose…</option></select>
+          </label>
+          <label id="region-field" hidden>Region
+            <select name="subregion"></select>
+          </label>
+          <label>Age on the deadline
+            <input name="age" type="number" min="0" max="120" inputmode="numeric">
+          </label>
+          <label>Student status
+            <select name="student_level">
+              <option value="">Choose…</option>
+              <option value="none">Not a student</option>
+              <option value="high_school">High school student</option>
+              <option value="high_school_senior">High school senior (final year)</option>
+              <option value="undergraduate">Undergraduate student</option>
+              <option value="graduate">Graduate student</option>
+            </select>
+          </label>
+          <label>People on your team, including you
+            <input name="team_size" type="number" min="1" max="100" inputmode="numeric">
+          </label>
+          <label>Project
+            <select name="project">
+              <option value="">Choose…</option>
+              <option value="new">New, started for this call</option>
+              <option value="existing">Existing project</option>
+            </select>
+          </label>
+        </form>
+        <div class="examples">
+          <p>Or try an example applicant:</p>
+          <ul id="examples"></ul>
+        </div>
+      </section>
+
+      <section class="calls" aria-labelledby="calls-heading">
+        <div class="calls-head">
+          <h2 id="calls-heading">Calls</h2>
+          <label class="zone">Times in <select id="zone"></select></label>
+        </div>
+        <div id="read-line" class="read-line"></div>
+        <div class="table-wrap">
+          <table id="calls-table">
+            <thead>
+              <tr>
+                <th scope="col">Call</th>
+                <th scope="col">Can you enter?</th>
+                <th scope="col">Deadline in your time</th>
+                <th scope="col">What to submit</th>
+                <th scope="col">Organizer's documents</th>
+              </tr>
+            </thead>
+          </table>
+        </div>
+        <form id="add-call" class="add-call">
+          <label for="add-url">Add another call by its Rulecard URL</label>
+          <div class="add-row">
+            <input id="add-url" name="url" type="url" placeholder="https://organizer.example/call_rulecard" required>
+            <button type="submit">Add</button>
+          </div>
+          <p id="add-status" class="note" role="status"></p>
+        </form>
+        <p class="note">The four calls listed first are fictional examples, each published on its own site.</p>
+      </section>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask the organizers' Rulecards</h2>
+        <p>For questions the table does not answer, the assistant asks each call's Rulecard on your behalf, after you agree on a card that shows what it will send.</p>
+        <p class="assistant-note">Your messages go to the LLM provider you choose in the settings below. The details in "Your situation" are not included.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

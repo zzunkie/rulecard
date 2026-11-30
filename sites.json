@@ -1,0 +1,40 @@
+{
+  "local": {
+    "desk": "http://127.0.0.1:8100/",
+    "builder": "http://127.0.0.1:8105/",
+    "calls": {
+      "harborline": "http://127.0.0.1:8101/",
+      "northfield": "http://127.0.0.1:8102/",
+      "riverton": "http://127.0.0.1:8103/",
+      "lantern": "http://127.0.0.1:8104/"
+    },
+    "lab": "http://127.0.0.1:8106/",
+    "fixtures": {
+      "broken": "http://127.0.0.1:8107/",
+      "loop_a": "http://127.0.0.1:8108/",
+      "loop_b": "http://127.0.0.1:8109/",
+      "mirror": "http://127.0.0.1:8110/",
+      "denied": "http://127.0.0.1:8111/",
+      "loop_c": "http://127.0.0.1:8112/"
+    }
+  },
+  "prod": {
+    "desk": "https://rulecard-desk.vercel.app/",
+    "builder": "https://rulecard-builder.vercel.app/",
+    "lab": "https://rulecard-lab.vercel.app/",
+    "calls": {
+      "harborline": "https://rulecard-harborline.vercel.app/",
+      "northfield": "https://rulecard-northfield.vercel.app/",
+      "riverton": "https://rulecard-riverton.vercel.app/",
+      "lantern": "https://rulecard-lantern.vercel.app/"
+    },
+    "fixtures": {
+      "broken": "https://rulecard-fx-broken.vercel.app/",
+      "loop_a": "https://rulecard-fx-loop-a.vercel.app/",
+      "loop_b": "https://rulecard-fx-loop-b.vercel.app/",
+      "loop_c": "https://rulecard-fx-loop-c.vercel.app/",
+      "mirror": "https://rulecard-fx-mirror.vercel.app/",
+      "denied": "https://rulecard-fx-denied.vercel.app/"
+    }
+  }
+}

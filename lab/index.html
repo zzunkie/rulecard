@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Interop Lab</title>
+    <meta name="description" content="Watch the browser runtime stop an invalid network, a composition cycle, an over-budget request and a denied origin.">
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="assistant.css">
+    <link rel="stylesheet" href="lab.css">
+    <script type="module" src="lab.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <h1>Interop Lab</h1>
+      <p class="lede">The Rulecard sites follow the Open Agentic Web spec, so the browser runtime protects every call between them. Each button below asks the assistant to make a call that must not run, and the runtime stops it with a visible error.</p>
+    </header>
+    <main class="lab">
+      <section aria-labelledby="checks-heading">
+        <h2 id="checks-heading">Checks</h2>
+        <ul class="checks-list">
+          <li><button type="button" data-ask="0">Invalid network</button> <span>A call site whose network asks an agent it never defines.</span></li>
+          <li><button type="button" data-ask="1">Composition cycle</button> <span>Loop A asks Loop B, Loop B asks Loop C, and Loop C asks Loop A again.</span></li>
+          <li><button type="button" data-ask="2">Over budget</button> <span>Five calls in one message, one more than the runtime allows.</span></li>
+          <li><button type="button" data-ask="3">Denied origin</button> <span>A call site whose origin this lab's manifest denies.</span></li>
+        </ul>
+      </section>
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Assistant</h2>
+        <p class="assistant-note">Your messages go to the LLM provider you choose in the settings below.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rulecard Builder</title>
+    <meta name="description" content="Turn a call's overview, rules and FAQ into a Rulecard: find where they disagree, decide which one applies, and publish the call's rules as data with an agent that quotes them.">
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="assistant.css">
+    <link rel="stylesheet" href="builder.css">
+    <script type="module" src="builder.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <h1>Rulecard Builder</h1>
+      <p class="lede">For organizers of hackathons, grants and challenges. Paste the call's documents, and the assistant drafts its Rulecard and lists every place where the documents disagree. You decide which text applies, then publish the files next to your call page.</p>
+    </header>
+
+    <main class="steps">
+      <section aria-labelledby="docs-heading">
+        <h2 id="docs-heading">Your documents</h2>
+        <p class="note">Paste each document separately: the overview page, the official rules, the FAQ. They stay in this browser until you ask the assistant to read them.</p>
+        <div id="docs"></div>
+        <p><button type="button" id="add-doc" class="secondary">Add a document</button></p>
+        <div class="examples">
+          <p>Or load a fictional example:</p>
+          <ul id="examples"></ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="draft-heading">
+        <h2 id="draft-heading">Draft</h2>
+        <p><button type="button" id="ask-draft">Ask the assistant to draft the Rulecard</button></p>
+        <p id="draft-status" class="note" role="status"></p>
+        <p id="stale" class="warn" hidden>Your documents changed after the draft. Ask the assistant to draft again before you publish.</p>
+      </section>
+
+      <section id="review" aria-labelledby="review-heading" hidden>
+        <h2 id="review-heading">Review</h2>
+        <div id="differences"></div>
+        <div id="values"></div>
+      </section>
+
+      <section id="publish" aria-labelledby="publish-heading" hidden>
+        <h2 id="publish-heading">Publish</h2>
+        <div class="publish-fields">
+          <label>Short name for the files
+            <input id="slug" type="text" placeholder="harborline">
+          </label>
+          <label>Address of your call page (optional)
+            <input id="official" type="url" placeholder="https://organizer.example/call/">
+          </label>
+        </div>
+        <p><button type="button" id="download">Download the Rulecard files</button></p>
+        <p id="publish-status" class="warn" role="status"></p>
+        <p class="note">Put these files in the folder of your call page:</p>
+        <ul id="publish-files" class="files"></ul>
+        <p class="note">Serve <code>agent-manifest.json</code>, the network file and <code>links.json</code> with <code>Access-Control-Allow-Origin: *</code>, so applicants' tools and other sites' agents can read them. Your Rulecard address is <code id="publish-address"></code>.</p>
+      </section>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Assistant</h2>
+        <p class="assistant-note">Your documents and messages go to the LLM provider you choose in the settings below.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still edit your documents.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

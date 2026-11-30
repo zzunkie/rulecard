@@ -1,0 +1,199 @@
+{
+  "schema": "rulecard/0",
+  "call": {
+    "slug": "northfield",
+    "title": "Northfield Student Builder Grant",
+    "organizer": "Northfield University",
+    "kind": "grant",
+    "official_page": "./",
+    "sample_queries": [
+      "Can a high school senior apply?",
+      "When do applications close in my time zone?",
+      "How long can the video be?"
+    ]
+  },
+  "documents": [
+    {
+      "id": "guide",
+      "title": "Grant guide",
+      "file": "docs/guide.md",
+      "rank": null
+    },
+    {
+      "id": "regulations",
+      "title": "Regulations",
+      "file": "docs/regulations.md",
+      "rank": null
+    },
+    {
+      "id": "faq",
+      "title": "FAQ",
+      "file": "docs/faq.md",
+      "rank": null
+    }
+  ],
+  "precedence": {
+    "stated_in": null,
+    "quote": null,
+    "chosen_by_organizer": false
+  },
+  "deadlines": [
+    {
+      "id": "submission",
+      "label": "Applications close",
+      "at": "2027-01-20T23:59:00-06:00",
+      "tz": "America/Chicago",
+      "source": {
+        "doc": "regulations",
+        "quote": "The application window closes on 20 January 2027 at 23:59 US Central Time."
+      }
+    }
+  ],
+  "eligibility": {
+    "min_age": null,
+    "max_age": null,
+    "guardian_consent_under": null,
+    "countries": {
+      "mode": "all",
+      "list": [],
+      "subregions_excluded": [],
+      "also_excluded": null
+    },
+    "students": null,
+    "team_size": {
+      "min": 1,
+      "max": null
+    },
+    "new_projects_only": false,
+    "excluded_groups": [],
+    "sources": {
+      "countries": {
+        "doc": "regulations",
+        "quote": "at an accredited university or college, in any country"
+      },
+      "team_size": {
+        "doc": "guide",
+        "quote": "Apply alone or as a team; there is no limit on team size."
+      }
+    }
+  },
+  "submission": [
+    {
+      "id": "plan",
+      "level": "must",
+      "label": "Project plan, two pages at most",
+      "detail": "project plan of no more than two pages",
+      "sources": [
+        {
+          "doc": "regulations",
+          "quote": "a project plan of no more than two pages"
+        }
+      ]
+    },
+    {
+      "id": "budget",
+      "level": "must",
+      "label": "Budget",
+      "detail": "budget",
+      "sources": [
+        {
+          "doc": "regulations",
+          "quote": "a budget"
+        }
+      ]
+    },
+    {
+      "id": "video",
+      "level": "must",
+      "label": "Video introducing the idea",
+      "detail": "video introducing the idea, any length",
+      "sources": [
+        {
+          "doc": "regulations",
+          "quote": "a video introducing the idea"
+        },
+        {
+          "doc": "guide",
+          "quote": "a short video (any length) describing the idea"
+        }
+      ]
+    }
+  ],
+  "judging": [],
+  "prizes": [
+    {
+      "name": "Grant",
+      "amount": 1500,
+      "currency": "USD",
+      "count": null
+    }
+  ],
+  "conflicts": [
+    {
+      "item": "who can apply (age and student status)",
+      "field": "eligibility",
+      "between": [
+        {
+          "doc": "guide",
+          "quote": "Who can apply: Ages 16 to 24."
+        },
+        {
+          "doc": "regulations",
+          "quote": "Applicants must be currently enrolled undergraduate students at an accredited university or college, in any country, and aged 18 or older on the closing date."
+        },
+        {
+          "doc": "faq",
+          "quote": "High school seniors may also apply if they have been admitted to a university for the next academic year."
+        }
+      ],
+      "readings": [
+        {
+          "doc": "guide",
+          "set": {
+            "min_age": 16,
+            "max_age": 24,
+            "students": {
+              "levels": [
+                "any"
+              ]
+            }
+          },
+          "quote": "Who can apply: Ages 16 to 24."
+        },
+        {
+          "doc": "regulations",
+          "set": {
+            "min_age": 18,
+            "max_age": null,
+            "students": {
+              "levels": [
+                "undergraduate"
+              ]
+            }
+          },
+          "quote": "Applicants must be currently enrolled undergraduate students at an accredited university or college, in any country, and aged 18 or older on the closing date."
+        },
+        {
+          "doc": "faq",
+          "set": {
+            "min_age": null,
+            "max_age": null,
+            "students": {
+              "levels": [
+                "undergraduate",
+                "high_school_senior"
+              ],
+              "conditions": {
+                "high_school_senior": "admitted to a university for the next academic year"
+              }
+            }
+          },
+          "quote": "High school seniors may also apply if they have been admitted to a university for the next academic year."
+        }
+      ],
+      "resolution": null,
+      "status": "open"
+    }
+  ],
+  "updated_at": "2026-11-30T00:00:00Z"
+}

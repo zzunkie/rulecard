@@ -1,0 +1,218 @@
+{
+  "brand": "Riverton Open Data Challenge · Rulecard",
+  "networks": [
+    {
+      "name": "riverton_rulecard",
+      "front_man": "rules_desk",
+      "hocon": "./riverton_rulecard.network.json",
+      "description": "Rulecard for the Riverton Open Data Challenge: official answers about eligibility, deadlines and what to submit, quoting the organizer's documents.",
+      "tags": [
+        "rulecard",
+        "challenge"
+      ],
+      "sample_queries": [
+        "I live outside Riverton. Can I enter?",
+        "Can I submit a project I started last year?",
+        "What do minors need to enter?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This Rulecard calls no other site."
+  },
+  "rulecard": {
+    "profile": "rulecard/0",
+    "card": "./rulecard.json",
+    "official_page": "./",
+    "data": {
+      "schema": "rulecard/0",
+      "call": {
+        "slug": "riverton",
+        "title": "Riverton Open Data Challenge",
+        "organizer": "City of Riverton",
+        "kind": "challenge",
+        "official_page": "./",
+        "sample_queries": [
+          "I live outside Riverton. Can I enter?",
+          "Can I submit a project I started last year?",
+          "What do minors need to enter?"
+        ]
+      },
+      "documents": [
+        {
+          "id": "rules",
+          "title": "Official Rules",
+          "file": "docs/rules.md",
+          "rank": 1
+        },
+        {
+          "id": "overview",
+          "title": "Overview",
+          "file": "docs/overview.md",
+          "rank": 2
+        }
+      ],
+      "precedence": {
+        "stated_in": "rules",
+        "quote": "In case of conflict between these rules and any other challenge material, these rules govern.",
+        "chosen_by_organizer": false
+      },
+      "deadlines": [
+        {
+          "id": "submission",
+          "label": "Entry deadline",
+          "at": "2027-03-15T12:00:00-07:00",
+          "tz": "America/Los_Angeles",
+          "source": {
+            "doc": "rules",
+            "quote": "Entries are accepted from January 10, 2027 until March 15, 2027 at 12:00 PM Pacific Time."
+          }
+        }
+      ],
+      "eligibility": {
+        "min_age": null,
+        "max_age": null,
+        "guardian_consent_under": 18,
+        "countries": {
+          "mode": "only",
+          "list": [
+            "US"
+          ],
+          "subregions_only": [
+            "US-CO"
+          ],
+          "subregions_excluded": [],
+          "also_excluded": null,
+          "region_names": {
+            "US-CO": "Colorado"
+          }
+        },
+        "students": null,
+        "team_size": {
+          "min": 1,
+          "max": 5
+        },
+        "new_projects_only": true,
+        "excluded_groups": [],
+        "sources": {
+          "countries": {
+            "doc": "rules",
+            "quote": "Entrants must reside in the State of Colorado at the time of entry."
+          },
+          "age": {
+            "doc": "rules",
+            "quote": "There is no minimum age; entrants under 18 need written consent from a parent or guardian."
+          },
+          "guardian": {
+            "doc": "rules",
+            "quote": "entrants under 18 need written consent from a parent or guardian"
+          },
+          "team_size": {
+            "doc": "rules",
+            "quote": "Teams may have up to five (5) members, and every member must meet these conditions."
+          },
+          "new_projects": {
+            "doc": "rules",
+            "quote": "Projects must be started during the entry period. Pre-existing projects will not be accepted."
+          }
+        }
+      },
+      "submission": [
+        {
+          "id": "project_link",
+          "level": "must",
+          "label": "Working link",
+          "detail": "working link",
+          "sources": [
+            {
+              "doc": "rules",
+              "quote": "a working link"
+            }
+          ]
+        },
+        {
+          "id": "repository",
+          "level": "must",
+          "label": "Public code repository",
+          "detail": "public code repository",
+          "sources": [
+            {
+              "doc": "rules",
+              "quote": "a public code repository"
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "level": "must",
+          "label": "Demo video under 3 minutes",
+          "detail": "demonstration video under 3 minutes",
+          "sources": [
+            {
+              "doc": "rules",
+              "quote": "a demonstration video of less than three (3) minutes"
+            }
+          ]
+        }
+      ],
+      "judging": [],
+      "prizes": [
+        {
+          "name": "Grand prize",
+          "amount": 8000,
+          "currency": "USD",
+          "count": 1
+        },
+        {
+          "name": "Runner-up",
+          "amount": 2000,
+          "currency": "USD",
+          "count": 2
+        }
+      ],
+      "conflicts": [
+        {
+          "item": "where entrants must live",
+          "field": "eligibility",
+          "between": [
+            {
+              "doc": "overview",
+              "quote": "All countries/territories"
+            },
+            {
+              "doc": "rules",
+              "quote": "Entrants must reside in the State of Colorado at the time of entry."
+            }
+          ],
+          "resolution": "The rules govern: only residents of Colorado can enter.",
+          "status": "resolved"
+        },
+        {
+          "item": "new or existing projects",
+          "field": "eligibility",
+          "between": [
+            {
+              "doc": "overview",
+              "quote": "Your project can be new or extend something you already have."
+            },
+            {
+              "doc": "rules",
+              "quote": "Pre-existing projects will not be accepted."
+            }
+          ],
+          "resolution": "The rules govern: only projects started during the entry period are accepted.",
+          "status": "resolved"
+        }
+      ],
+      "updated_at": "2026-11-30T00:00:00Z"
+    }
+  }
+}

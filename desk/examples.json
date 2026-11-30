@@ -1,0 +1,6 @@
+{
+  "P1": {"label": "Employee in South Korea, 40, solo, new project", "country": "KR", "age": 40, "student_level": "none", "team_size": 1, "project": "new"},
+  "P2": {"label": "High school senior in Colorado, 17, team of 3, new project", "country": "US", "subregion": "US-CO", "age": 17, "student_level": "high_school_senior", "team_size": 3, "project": "new"},
+  "P3": {"label": "Undergraduate in Brazil, 22, team of 5, existing project", "country": "BR", "age": 22, "student_level": "undergraduate", "team_size": 5, "project": "existing"},
+  "P4": {"label": "Undergraduate in Nigeria, 20, solo, new project", "country": "NG", "age": 20, "student_level": "undergraduate", "team_size": 1, "project": "new"}
+}

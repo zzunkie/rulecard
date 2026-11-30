@@ -1,0 +1,72 @@
+// The 16-cell answer key from design/fictional-calls.md, plus deadline conversion.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { evaluateCall } from "../lib/eligibility.js";
+import { describeDeadline, offsetMatchesZone } from "../lib/time.js";
+
+const load = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
+const profiles = load("../desk/examples.json");
+const cards = Object.fromEntries(["harborline", "northfield", "riverton", "lantern"].map((s) => [s, load(`../calls/${s}/rulecard.json`)]));
+
+const E = "eligible", N = "not_eligible", Q = "needs_check";
+const key = {
+  P1: { harborline: E, northfield: N, riverton: N, lantern: E },
+  P2: { harborline: N, northfield: Q, riverton: E, lantern: E },
+  P3: { harborline: N, northfield: E, riverton: N, lantern: E },
+  P4: { harborline: E, northfield: E, riverton: N, lantern: E },
+};
+
+for (const [pid, row] of Object.entries(key)) {
+  for (const [slug, want] of Object.entries(row)) {
+    test(`${pid} × ${slug} → ${want}`, () => {
+      assert.equal(evaluateCall(cards[slug], profiles[pid]).verdict, want);
+    });
+  }
+}
+
+const failed = (r) => r.checks.filter((c) => c.ok === false).map((c) => c.id).sort();
+
+test("reasons match the answer key", () => {
+  assert.deepEqual(failed(evaluateCall(cards.harborline, profiles.P2)), ["age"]);
+  assert.deepEqual(failed(evaluateCall(cards.harborline, profiles.P3)), ["countries", "team_size"]);
+  assert.deepEqual(failed(evaluateCall(cards.riverton, profiles.P3)), ["countries", "new_projects"]);
+  assert.deepEqual(failed(evaluateCall(cards.riverton, profiles.P1)), ["countries"]);
+  assert.deepEqual(failed(evaluateCall(cards.northfield, profiles.P1)), ["age", "students"]);
+  assert.deepEqual(evaluateCall(cards.riverton, profiles.P2).conditions, ["parent or guardian consent"]);
+  assert.deepEqual(evaluateCall(cards.lantern, profiles.P2).conditions, ["parent or guardian consent"]);
+});
+
+test("Northfield P2 shows all three documents", () => {
+  const r = evaluateCall(cards.northfield, profiles.P2);
+  assert.deepEqual(r.readings.map((x) => [x.from[0].doc, x.verdict]), [["guide", E], ["regulations", N], ["faq", E]]);
+});
+
+test("missing profile fields give needs_check, not a guess", () => {
+  assert.equal(evaluateCall(cards.harborline, { country: "CA", age: 30, team_size: 1 }).verdict, Q);
+  assert.equal(evaluateCall(cards.harborline, { country: "CA", subregion: "CA-QC", age: 30, team_size: 1 }).verdict, N);
+  assert.equal(evaluateCall(cards.riverton, { country: "US", subregion: "US-CO", age: 30, team_size: 1 }).verdict, Q);
+});
+
+test("deadlines convert to Seoul time", () => {
+  const seoul = (slug) => describeDeadline(cards[slug].deadlines.find((d) => d.id === "submission"), "Asia/Seoul").local;
+  assert.equal(seoul("harborline"), "2027-02-02 07:00 (Asia/Seoul)");
+  assert.equal(seoul("northfield"), "2027-01-21 14:59 (Asia/Seoul)");
+  assert.equal(seoul("riverton"), "2027-03-16 04:00 (Asia/Seoul)");
+  assert.equal(seoul("lantern"), "2027-01-31 05:00 (Asia/Seoul)");
+});
+
+test("every deadline offset matches its time zone", () => {
+  for (const card of Object.values(cards)) for (const d of card.deadlines) assert.ok(offsetMatchesZone(d.at, d.tz), `${card.call.slug} ${d.id}`);
+  assert.equal(offsetMatchesZone("2027-03-15T12:00:00-08:00", "America/Los_Angeles"), false);
+});
+
+test("organizer times get the right offset", async () => {
+  const { zonedToISO } = await import("../lib/time.js");
+  assert.equal(zonedToISO("2027-02-01T17:00", "America/New_York"), "2027-02-01T17:00:00-05:00");
+  assert.equal(zonedToISO("2027-03-15T12:00", "America/Los_Angeles"), "2027-03-15T12:00:00-07:00");
+  assert.equal(zonedToISO("2027-01-30T21:00", "Europe/Berlin"), "2027-01-30T21:00:00+01:00");
+  assert.equal(zonedToISO("2027-01-12T01:00", "Asia/Kolkata"), "2027-01-12T01:00:00+05:30");
+  assert.throws(() => zonedToISO("2027-03-14T02:30", "America/New_York"));
+  assert.throws(() => zonedToISO("2027-02-01T17:00", "Mars/Olympus"));
+});

@@ -1,0 +1,67 @@
+// Registers the Rulecard Desk's read actions with the agent runtime.
+// agent-manifest.json loads this module through "actions.module". Only the names in
+// "actions.agentTools" become model tools, called website_<name>.
+// Neither action returns the visitor's situation from the page form.
+
+import { Desk } from "./desk.js";
+import { wallClock } from "./lib/time.js";
+
+class SiteActions {
+  static registerActions(actions) {
+    actions.register(SiteActions.getCallsAction());
+    actions.register(SiteActions.localTimeAction());
+  }
+
+  static getCallsAction() {
+    return {
+      name: "get_calls",
+      description: "Read the calls listed on this page: each call's title, organizer, Rulecard tool name, official page and official dates. Call it before asking a Rulecard, to know which tool belongs to which call.",
+      effect: "read",
+      inputSchema: { type: "object", properties: {}, additionalProperties: false },
+      execute: SiteActions.getCalls,
+    };
+  }
+
+  static getCalls() {
+    return {
+      calls: Desk.calls.map((call) => {
+        const card = call.data?.card;
+        return {
+          title: card?.call.title || call.title,
+          organizer: card?.call.organizer || null,
+          rulecard_tool: call.url.split("/").pop(),
+          rulecard_url: call.url,
+          official_page: call.data?.official || null,
+          read_on_page: call.status === "ready",
+          dates: (card?.deadlines || []).map((d) => ({ label: d.label || d.id, at: d.at, time_zone: d.tz })),
+        };
+      }),
+    };
+  }
+
+  static localTimeAction() {
+    return {
+      name: "local_time",
+      description: "Convert an ISO 8601 date and time with a UTC offset, such as 2027-02-01T17:00:00-05:00, into the visitor's own time zone. Use it for every time you give the visitor in their time.",
+      effect: "read",
+      inputSchema: {
+        type: "object",
+        properties: { at: { type: "string", description: "ISO 8601 date and time with its UTC offset, as the Rulecard gives it." } },
+        required: ["at"],
+        additionalProperties: false,
+      },
+      execute: SiteActions.localTime,
+    };
+  }
+
+  static localTime({ at }) {
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2})$/.test(String(at || ""))) {
+      return { ok: false, reason: "Give the time as ISO 8601 with its UTC offset, such as 2027-02-01T17:00:00-05:00.", field: "at" };
+    }
+    const zone = Desk.zone();
+    return { ok: true, local: wallClock(at, zone), time_zone: zone };
+  }
+}
+
+// The runtime calls the module's registerActions export.
+export const registerActions = SiteActions.registerActions;

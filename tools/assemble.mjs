@@ -1,0 +1,259 @@
+// Assemble the deployable sites for one environment in sites.json.
+// Usage: node tools/assemble.mjs <env>      e.g. node tools/assemble.mjs local
+// Writes dist/<env>/<slug>/ for each call (Rulecard files, official page, runtime)
+// and dist/<env>/desk/ (the applicant page, its agent network and runtime).
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { deskHocon, deskManifest, NETWORK as DESK_NETWORK } from "../desk/network.mjs";
+import { builderHocon, builderManifest, NETWORK as BUILDER_NETWORK } from "../builder/network.mjs";
+import { labHocon, labManifest, loopBundle, NETWORK as LAB_NETWORK } from "../lab/network.mjs";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const env = process.argv[2];
+const sites = JSON.parse(readFileSync(join(root, "sites.json"), "utf8"));
+if (!env || !sites[env]) {
+  console.error(`Usage: node tools/assemble.mjs <env>   (envs in sites.json: ${Object.keys(sites).join(", ")})`);
+  process.exit(2);
+}
+const config = sites[env];
+const out = join(root, "dist", env);
+rmSync(out, { recursive: true, force: true });
+mkdirSync(out, { recursive: true });
+
+const run = (script, args) => execFileSync(process.execPath, [join(root, script), ...args], { stdio: "inherit" });
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+// A small Markdown subset: headings, paragraphs, bullet and numbered lists.
+function markdown(text, { dropTitle }) {
+  const blocks = text.trim().split(/\n\s*\n/);
+  const html = [];
+  blocks.forEach((block, i) => {
+    const lines = block.split("\n");
+    const heading = /^(#{1,3})\s+(.*)$/.exec(lines[0]);
+    if (heading && lines.length === 1) {
+      if (dropTitle && i === 0 && heading[1] === "#") return;
+      const level = Math.min(heading[1].length + 1, 4);
+      html.push(`<h${level}>${escapeHtml(heading[2])}</h${level}>`);
+      return;
+    }
+    if (lines.every((l) => /^-\s+/.test(l))) {
+      html.push(`<ul>${lines.map((l) => `<li>${escapeHtml(l.replace(/^-\s+/, ""))}</li>`).join("")}</ul>`);
+      return;
+    }
+    if (lines.every((l) => /^\d+\.\s+/.test(l))) {
+      html.push(`<ol>${lines.map((l) => `<li>${escapeHtml(l.replace(/^\d+\.\s+/, ""))}</li>`).join("")}</ol>`);
+      return;
+    }
+    if (heading) {
+      const level = Math.min(heading[1].length + 1, 4);
+      html.push(`<h${level}>${escapeHtml(heading[2])}</h${level}>`);
+      html.push(`<p>${lines.slice(1).map(escapeHtml).join("<br>")}</p>`);
+      return;
+    }
+    html.push(`<p>${lines.map(escapeHtml).join("<br>")}</p>`);
+  });
+  return html.join("\n");
+}
+
+function officialPage(card, networkUrl, network) {
+  const deadline = card.deadlines.find((d) => d.id === "submission");
+  const when = deadline
+    ? new Intl.DateTimeFormat("en-US", { timeZone: deadline.tz, year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(new Date(deadline.at))
+    : null;
+  // Show the lower-ranked pages (overview, guide) first, as a call's website does.
+  const ranked = card.documents.every((d) => d.rank != null);
+  const pageOrder = ranked ? [...card.documents].sort((a, b) => b.rank - a.rank) : card.documents;
+  const docs = pageOrder.map((d) => {
+    const text = readFileSync(join(root, "calls", card.call.slug, d.file), "utf8");
+    return `<section class="doc" id="doc-${escapeHtml(d.id)}"><h2>${escapeHtml(d.title)}</h2>\n${markdown(text, { dropTitle: true })}\n</section>`;
+  }).join("\n");
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${escapeHtml(card.call.title)}</title>
+    <meta name="description" content="${escapeHtml(`${card.call.title}, a fictional example call published with a Rulecard.`)}">
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="page.css">
+    <link rel="stylesheet" href="assistant.css">
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <p class="kicker">Fictional example call · ${escapeHtml(card.call.organizer)}</p>
+      <h1>${escapeHtml(card.call.title)}</h1>
+      ${when ? `<p class="deadline">${escapeHtml(deadline.label || "Deadline")}: ${escapeHtml(when)}</p>` : ""}
+      <nav>${pageOrder.map((d) => `<a href="#doc-${escapeHtml(d.id)}">${escapeHtml(d.title)}</a>`).join("")}<a href="#assistant">Ask the rules desk</a></nav>
+    </header>
+    <main class="call-layout">
+      <div class="docs">
+${docs}
+      </div>
+      <aside class="rulecard-files" aria-labelledby="rulecard-heading">
+        <h2 id="rulecard-heading">Rulecard</h2>
+        <p>This call publishes its rules as data and an agent that answers from the official text. Other sites' agents can call it at <code>${escapeHtml(networkUrl)}</code>.</p>
+        <ul>
+          <li><a href="agent-manifest.json">agent-manifest.json</a></li>
+          <li><a href="${escapeHtml(network)}.network.json">${escapeHtml(network)}.network.json</a></li>
+          <li><a href="rulecard.json">rulecard.json</a></li>
+        </ul>
+      </aside>
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask the ${escapeHtml(card.call.title)} rules desk</h2>
+        <p class="assistant-note">Your messages go to the LLM provider you choose in the settings below.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still read the documents on this page.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
+`;
+}
+
+// Calls
+const deskCalls = [];
+for (const [slug, base] of Object.entries(config.calls)) {
+  const src = join(root, "calls", slug);
+  run("tools/build-rulecard.mjs", [src]);
+  const card = JSON.parse(readFileSync(join(src, "rulecard.json"), "utf8"));
+  const network = `${slug}_rulecard`;
+  const networkUrl = new URL(network, base).href;
+  const dest = join(out, slug);
+  cpSync(src, dest, { recursive: true });
+  cpSync(join(root, "runtime"), join(dest, "runtime"), { recursive: true });
+  cpSync(join(root, "callsite", "site.js"), join(dest, "site.js"));
+  cpSync(join(root, "callsite", "page.css"), join(dest, "page.css"));
+  cpSync(join(root, "templates", "assistant.css"), join(dest, "assistant.css"));
+  writeFileSync(join(dest, "index.html"), officialPage(card, networkUrl, network));
+  deskCalls.push({ url: networkUrl, title: card.call.title });
+}
+
+// Desk
+const desk = join(out, "desk");
+mkdirSync(desk, { recursive: true });
+for (const file of ["index.html", "desk.js", "site.js", "site-actions.js", "styles.css", "examples.json"]) cpSync(join(root, "desk", file), join(desk, file));
+cpSync(join(root, "lib"), join(desk, "lib"), { recursive: true });
+cpSync(join(root, "runtime"), join(desk, "runtime"), { recursive: true });
+cpSync(join(root, "templates", "assistant.css"), join(desk, "assistant.css"));
+writeFileSync(join(desk, "calls.json"), JSON.stringify(deskCalls, null, 2) + "\n");
+writeFileSync(join(desk, `${DESK_NETWORK}.hocon`), deskHocon(deskCalls));
+writeFileSync(join(desk, "agent-manifest.json"), JSON.stringify(deskManifest(deskCalls), null, 2) + "\n");
+writeFileSync(join(desk, "links.json"), JSON.stringify({ version: 1, networks: { [DESK_NETWORK]: {} } }, null, 2) + "\n");
+run("scripts/build_network.mjs", [join(desk, `${DESK_NETWORK}.hocon`), "--manifest", join(desk, "agent-manifest.json"), "--runtime", join(desk, "runtime")]);
+if (!existsSync(join(desk, `${DESK_NETWORK}.network.json`))) {
+  console.error("The desk network was not written.");
+  process.exit(1);
+}
+// Builder (organizer tool)
+const builder = join(out, "builder");
+mkdirSync(builder, { recursive: true });
+for (const file of ["index.html", "builder.js", "builder.css", "site.js", "site-actions.js"]) cpSync(join(root, "builder", file), join(builder, file));
+cpSync(join(root, "desk", "styles.css"), join(builder, "styles.css"));
+cpSync(join(root, "desk", "examples.json"), join(builder, "applicants.json"));
+cpSync(join(root, "lib"), join(builder, "lib"), { recursive: true });
+cpSync(join(root, "runtime"), join(builder, "runtime"), { recursive: true });
+cpSync(join(root, "templates", "assistant.css"), join(builder, "assistant.css"));
+const examples = {};
+for (const slug of Object.keys(config.calls)) {
+  const card = JSON.parse(readFileSync(join(root, "calls", slug, "rulecard.json"), "utf8"));
+  // The page order of a call's website: overview first.
+  const ranked = card.documents.every((d) => d.rank != null);
+  const docs = ranked ? [...card.documents].sort((a, b) => b.rank - a.rank) : card.documents;
+  examples[slug] = { title: card.call.title, documents: docs.map((d) => ({ id: d.id, title: d.title, text: readFileSync(join(root, "calls", slug, d.file), "utf8").trim() })) };
+}
+writeFileSync(join(builder, "examples.json"), JSON.stringify(examples, null, 2) + "\n");
+writeFileSync(join(builder, `${BUILDER_NETWORK}.hocon`), builderHocon());
+writeFileSync(join(builder, "agent-manifest.json"), JSON.stringify(builderManifest(), null, 2) + "\n");
+writeFileSync(join(builder, "links.json"), JSON.stringify({ version: 1, networks: { [BUILDER_NETWORK]: {} } }, null, 2) + "\n");
+run("scripts/build_network.mjs", [join(builder, `${BUILDER_NETWORK}.hocon`), "--manifest", join(builder, "agent-manifest.json"), "--runtime", join(builder, "runtime")]);
+
+// Interop Lab and its fixtures (spec section 6: invalid network, cycle, budget, denied origin)
+if (config.lab && config.fixtures) {
+  const fx = config.fixtures;
+  const writeJson = (file, value) => writeFileSync(file, JSON.stringify(value, null, 2) + "\n");
+  // A copy of a call's Rulecard under another network name and title.
+  const copyCall = (slug, name, brand, edit = (m) => m, editNetwork = (n) => n) => {
+    const dest = join(out, "fixtures", name);
+    const src = join(out, slug);
+    mkdirSync(dest, { recursive: true });
+    const manifest = JSON.parse(readFileSync(join(src, "agent-manifest.json"), "utf8"));
+    const network = JSON.parse(readFileSync(join(src, `${slug}_rulecard.network.json`), "utf8"));
+    writeJson(join(dest, `${name}.network.json`), editNetwork(network));
+    manifest.brand = brand;
+    manifest.networks[0].name = name;
+    manifest.networks[0].hocon = `./${name}.network.json`;
+    writeJson(join(dest, "agent-manifest.json"), edit(manifest));
+    writeJson(join(dest, "links.json"), { version: 1, networks: { [name]: {} } });
+    return new URL(name, fx[name.replace(/_rulecard$/, "")]).href;
+  };
+  // Invalid: the front agent names an officer the network does not define.
+  const brokenUrl = copyCall("lantern", "broken_rulecard", "Broken Call", (m) => m, (n) => { n.tools[0].tools.push("missing_officer"); return n; });
+  const mirrorUrl = copyCall("lantern", "mirror_rulecard", "Lantern Indie Game Jam (copy)");
+  const deniedUrl = copyCall("riverton", "denied_rulecard", "Denied Call");
+  // A asks B, B asks C, C asks A. The runtime never offers a site a call back to the
+  // site that just called it, so a cycle needs three sites to reach its cycle check.
+  const loopA = new URL("loop_a", fx.loop_a).href;
+  const loopB = new URL("loop_b", fx.loop_b).href;
+  const loopC = new URL("loop_c", fx.loop_c).href;
+  for (const [name, title, other] of [["loop_a", "Loop A", loopB], ["loop_b", "Loop B", loopC], ["loop_c", "Loop C", loopA]]) {
+    const dest = join(out, "fixtures", name);
+    mkdirSync(dest, { recursive: true });
+    const bundle = loopBundle(name, title, other);
+    writeJson(join(dest, `${name}.network.json`), bundle.network);
+    writeJson(join(dest, "agent-manifest.json"), bundle.manifest);
+    writeJson(join(dest, "links.json"), bundle.links);
+  }
+  const lab = join(out, "lab");
+  mkdirSync(lab, { recursive: true });
+  for (const file of ["index.html", "lab.js", "lab.css", "site.js"]) cpSync(join(root, "lab", file), join(lab, file));
+  cpSync(join(root, "desk", "styles.css"), join(lab, "styles.css"));
+  cpSync(join(root, "runtime"), join(lab, "runtime"), { recursive: true });
+  cpSync(join(root, "templates", "assistant.css"), join(lab, "assistant.css"));
+  const labTools = [
+    ...deskCalls,
+    { url: mirrorUrl, title: "Lantern Indie Game Jam (copy)" },
+    { url: brokenUrl, title: "Broken Call" },
+    { url: loopA, title: "Loop A" },
+    { url: deniedUrl, title: "Denied Call" },
+  ];
+  writeFileSync(join(lab, `${LAB_NETWORK}.hocon`), labHocon(labTools));
+  writeJson(join(lab, "agent-manifest.json"), labManifest(new URL(fx.denied).origin));
+  writeJson(join(lab, "links.json"), { version: 1, networks: { [LAB_NETWORK]: {} } });
+  run("scripts/build_network.mjs", [join(lab, `${LAB_NETWORK}.hocon`), "--manifest", join(lab, "agent-manifest.json"), "--runtime", join(lab, "runtime")]);
+}
+
+// Hosts other than the local server get the headers serve_site.mjs sends: CORS on the
+// public files, the sandbox worker's Content-Security-Policy, and no stale caches.
+if (env !== "local") {
+  const cors = [{ key: "Access-Control-Allow-Origin", value: "*" }, { key: "Cache-Control", value: "no-cache" }];
+  const vercel = {
+    cleanUrls: false,
+    headers: [
+      { source: "/(.*)", headers: [{ key: "Cache-Control", value: "no-cache" }] },
+      { source: "/agent-manifest.json", headers: cors },
+      { source: "/links.json", headers: cors },
+      { source: "/agent-mcp.json", headers: cors },
+      { source: "/(.*)\\.network\\.json", headers: cors },
+      { source: "/.well-known/(.*)", headers: cors },
+      { source: "/runtime/sandbox-worker.js", headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'" }] },
+    ],
+  };
+  const siteDirs = [...readdirSync(out).filter((d) => d !== "fixtures").map((d) => join(out, d)), ...(existsSync(join(out, "fixtures")) ? readdirSync(join(out, "fixtures")).map((d) => join(out, "fixtures", d)) : [])];
+  for (const dir of siteDirs) {
+    writeFileSync(join(dir, "vercel.json"), JSON.stringify(vercel, null, 2) + "\n");
+    // `vercel link` writes .env.local with a token; it must never be uploaded.
+    writeFileSync(join(dir, ".vercelignore"), ".env*\n.vercel\n");
+  }
+}
+
+console.log(`assembled ${Object.keys(config.calls).length} calls, the desk, the builder${config.lab ? " and the lab" : ""} in dist/${env}`);

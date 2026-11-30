@@ -1,0 +1,7 @@
+.lab { max-width: 1040px; margin: 0 auto; padding: 16px 24px 64px; display: grid; gap: 28px; }
+.lab h2 { font-size: 20px; margin: 0 0 8px; padding-top: 12px; border-top: 2px solid var(--fg); }
+.checks-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.checks-list li { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.checks-list button { min-width: 180px; }
+.lab .assistant { grid-column: auto; margin-top: 0; }
+.top { max-width: 1040px; }
