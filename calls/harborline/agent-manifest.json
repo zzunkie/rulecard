@@ -28,6 +28,39 @@
     "deny_origins": [],
     "note": "This Rulecard calls no other site."
   },
+  "agent_mcp": {
+    "protocol": "harborline-rulecard-agent-mcp/v1",
+    "network": "harborline_rulecard",
+    "front_man": "rules_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "linking": {
+    "protocol": "harborline-rulecard-link/v1",
+    "exports": [
+      {
+        "network": "harborline_rulecard",
+        "front_man": "rules_desk",
+        "aliases": [
+          "harborline_rulecard",
+          "rules_desk"
+        ],
+        "url": "harborline_rulecard"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
   "rulecard": {
     "profile": "rulecard/0",
     "card": "./rulecard.json",

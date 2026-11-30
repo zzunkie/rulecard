@@ -3,7 +3,7 @@
 // runtime's own confirmation dialog.
 
 export class AssistantMount {
-  static GREETING = "I can ask each call's official Rulecard about who can enter, deadlines and what to submit. I ask only after you agree on a card that shows what I will send.";
+  static GREETING = "Ask me about eligibility, deadlines or what to submit across these calls. Include the details that matter, such as your age, country or student status.";
 
   static async start() {
     const status = document.querySelector("#assistant-status");
@@ -23,7 +23,7 @@ export class AssistantMount {
       const needsKey = !booted.engine.mockLLM
         && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
       status.textContent = needsKey
-        ? "The assistant needs your AI provider key. Add it in AI model settings below. The table above works without one."
+        ? "Connect an AI provider or paste an API key in AI model settings below. The table above works without one."
         : "Assistant connected to this page.";
       if (!needsKey) {
         AssistantMount.greet();

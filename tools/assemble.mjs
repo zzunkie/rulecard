@@ -30,29 +30,30 @@ function markdown(text, { dropTitle }) {
   const blocks = text.trim().split(/\n\s*\n/);
   const html = [];
   blocks.forEach((block, i) => {
-    const lines = block.split("\n");
-    const heading = /^(#{1,3})\s+(.*)$/.exec(lines[0]);
-    if (heading && lines.length === 1) {
-      if (dropTitle && i === 0 && heading[1] === "#") return;
-      const level = Math.min(heading[1].length + 1, 4);
-      html.push(`<h${level}>${escapeHtml(heading[2])}</h${level}>`);
-      return;
+    // Within a block, runs of "- " lines become a list, runs of "1. " lines an ordered
+    // list, a "#" line a heading, and other lines a paragraph, so a list right under a
+    // line such as "Who can participate" still renders as a list.
+    const runs = [];
+    for (const line of block.split("\n")) {
+      const kind = /^#{1,3}\s+/.test(line) ? "h" : /^-\s+/.test(line) ? "ul" : /^\d+\.\s+/.test(line) ? "ol" : "p";
+      const last = runs[runs.length - 1];
+      if (last && last.kind === kind && kind !== "h") last.lines.push(line);
+      else runs.push({ kind, lines: [line] });
     }
-    if (lines.every((l) => /^-\s+/.test(l))) {
-      html.push(`<ul>${lines.map((l) => `<li>${escapeHtml(l.replace(/^-\s+/, ""))}</li>`).join("")}</ul>`);
-      return;
-    }
-    if (lines.every((l) => /^\d+\.\s+/.test(l))) {
-      html.push(`<ol>${lines.map((l) => `<li>${escapeHtml(l.replace(/^\d+\.\s+/, ""))}</li>`).join("")}</ol>`);
-      return;
-    }
-    if (heading) {
-      const level = Math.min(heading[1].length + 1, 4);
-      html.push(`<h${level}>${escapeHtml(heading[2])}</h${level}>`);
-      html.push(`<p>${lines.slice(1).map(escapeHtml).join("<br>")}</p>`);
-      return;
-    }
-    html.push(`<p>${lines.map(escapeHtml).join("<br>")}</p>`);
+    runs.forEach((run, j) => {
+      if (run.kind === "h") {
+        const [, marks, text] = /^(#{1,3})\s+(.*)$/.exec(run.lines[0]);
+        if (dropTitle && i === 0 && j === 0 && marks === "#") return;
+        const level = Math.min(marks.length + 1, 4);
+        html.push(`<h${level}>${escapeHtml(text)}</h${level}>`);
+      } else if (run.kind === "ul") {
+        html.push(`<ul>${run.lines.map((l) => `<li>${escapeHtml(l.replace(/^-\s+/, ""))}</li>`).join("")}</ul>`);
+      } else if (run.kind === "ol") {
+        html.push(`<ol>${run.lines.map((l) => `<li>${escapeHtml(l.replace(/^\d+\.\s+/, ""))}</li>`).join("")}</ol>`);
+      } else {
+        html.push(`<p>${run.lines.map(escapeHtml).join("<br>")}</p>`);
+      }
+    });
   });
   return html.join("\n");
 }
@@ -104,7 +105,7 @@ ${docs}
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
         <h2 id="assistant-heading">Ask the ${escapeHtml(card.call.title)} rules desk</h2>
         <p class="assistant-note">Your messages go to the LLM provider you choose in the settings below.</p>
-        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still read the documents on this page.</p>
+        <p id="assistant-status" role="status">Loading the assistant…</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
           <div class="assistant-panels">
@@ -135,6 +136,10 @@ for (const [slug, base] of Object.entries(config.calls)) {
   cpSync(join(root, "callsite", "page.css"), join(dest, "page.css"));
   cpSync(join(root, "templates", "assistant.css"), join(dest, "assistant.css"));
   writeFileSync(join(dest, "index.html"), officialPage(card, networkUrl, network));
+  // Run the starter repository's build check on the Rulecard too. The network JSON is
+  // valid HOCON, and the script also writes the discovery files next to the manifest.
+  writeFileSync(join(dest, `${network}.hocon`), readFileSync(join(dest, `${network}.network.json`), "utf8"));
+  run("scripts/build_network.mjs", [join(dest, `${network}.hocon`), "--manifest", join(dest, "agent-manifest.json"), "--runtime", join(dest, "runtime")]);
   deskCalls.push({ url: networkUrl, title: card.call.title });
 }
 

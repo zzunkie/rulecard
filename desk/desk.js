@@ -11,9 +11,9 @@ const ADDED_KEY = "rulecard-desk-added-v1";
 const ZONE_KEY = "rulecard-desk-zone-v1";
 const FETCH_TIMEOUT_MS = 10000;
 
-const VERDICT_WORDS = { eligible: "Yes", not_eligible: "No", needs_check: "Check" };
+const VERDICT_WORDS = { eligible: "Yes", not_eligible: "No", needs_check: "Needs check" };
 const LEVEL_WORDS = { must: "Required", should: "Recommended", may: "Optional" };
-const STUDENT_WORDS = { any: "any student", high_school_senior: "high school seniors", undergraduate: "undergraduates", graduate: "graduate students" };
+const STUDENT_WORDS = { any: "any student", high_school: "high school students", high_school_senior: "high school seniors", undergraduate: "undergraduates", graduate: "graduate students" };
 
 const store = {
   get(key, fallback) {
@@ -126,7 +126,7 @@ export const Desk = {
     const button = el("button", { type: "button", text: waiting.length === 1 ? "Read this Rulecard" : `Read these ${waiting.length} Rulecards` });
     button.addEventListener("click", () => Desk.readAll(waiting));
     line.append(
-      el("p", { text: `This page reads each call's public files from the organizer's site: ${hosts.join(", ")}. Your situation is not sent.` }),
+      el("p", { text: `To fill the table, this page reads the public Rulecard files on ${hosts.join(", ")}.` }),
       button,
     );
   },
@@ -271,7 +271,7 @@ export const Desk = {
     const body = el("tbody", { class: `call ${call.status}` });
     const host = new URL(call.url).host;
     if (call.status !== "ready") {
-      const message = { waiting: "Not read yet.", loading: "Reading…", failed: call.error }[call.status];
+      const message = { waiting: "Not read yet. Use the Read button above the table.", loading: "Reading…", failed: call.error }[call.status];
       body.append(el("tr", {},
         el("th", { scope: "row", "data-label": "Call" }, el("span", { class: "call-title", text: call.title }), el("span", { class: "host", text: host })),
         el("td", { colspan: "4", class: "pending", text: message })));
@@ -334,7 +334,7 @@ export const Desk = {
 
   precedenceLine(card, docTitle) {
     const stated = card.precedence?.stated_in;
-    return stated ? `${docTitle(stated)} govern` : "Settled by the organizer";
+    return stated ? `Governed by ${docTitle(stated)}` : "Settled by the organizer";
   },
 
   formatDate(at, zone) {

@@ -170,6 +170,6 @@ cite { display: block; font-size: 12px; font-style: normal; color: var(--muted);
 .example-q { margin: 0 0 8px; padding: 8px 12px; background: var(--quote-bg); border-radius: 6px; }
 .example-a table { font-size: 14px; table-layout: fixed; }
 .example-a th, .example-a td { text-align: left; vertical-align: top; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); }
-.example-a th:nth-child(1) { width: 22%; }
-.example-a th:nth-child(2) { width: 18%; }
+.example-a th:nth-child(1) { width: 20%; }
+.example-a th:nth-child(2) { width: 42%; }
 .example-a th:nth-child(3) { width: auto; }

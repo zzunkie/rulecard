@@ -8,7 +8,7 @@ import { evaluateCall } from "./lib/eligibility.js";
 import { makeZip } from "./lib/zip.js";
 
 const DOCS_KEY = "rulecard-builder-docs-v1";
-const VERDICT_WORDS = { eligible: "Yes", not_eligible: "No", needs_check: "Check" };
+const VERDICT_WORDS = { eligible: "Yes", not_eligible: "No", needs_check: "Needs check" };
 const LEVEL_WORDS = { must: "Required", should: "Recommended", may: "Optional" };
 const STUDENT_WORDS = { any: "any student", high_school: "high school students", high_school_senior: "high school seniors", undergraduate: "undergraduates", graduate: "graduate students" };
 
@@ -93,12 +93,13 @@ export const Builder = {
         Builder.renderDocs();
         document.querySelector("#slug").value = slug;
       };
-      const button = el("button", { type: "button", class: "link", text: example.title });
+      const button = el("button", { type: "button", class: "link", text: "documents only" });
       button.addEventListener("click", load);
-      if (!example.recorded) return el("li", {}, button);
-      const saved = el("button", { type: "button", class: "link", text: "with the assistant's saved draft" });
+      const title = el("span", { class: "example-title", text: `${example.title}: ` });
+      if (!example.recorded) return el("li", {}, title, button);
+      const saved = el("button", { type: "button", class: "link", text: "with the saved draft" });
       saved.addEventListener("click", () => { load(); Builder.loadRecorded(example.recorded); });
-      return el("li", {}, button, el("span", { class: "or", text: " or " }), saved);
+      return el("li", {}, title, button, el("span", { class: "or", text: " or " }), saved);
     }));
   },
 
@@ -136,7 +137,7 @@ export const Builder = {
     if (!Builder.documents().length) { status.textContent = "Paste at least one document first."; return; }
     const input = document.querySelector("#ns-input");
     const send = document.querySelector("#ns-send");
-    if (!input || !send) { status.textContent = "The assistant has not loaded. See the message under Draft."; return; }
+    if (!input || !send) { status.textContent = "The assistant has not loaded yet. See the Assistant section below."; return; }
     input.value = "Read the documents on this page, find where they disagree and save a draft Rulecard.";
     send.click();
     status.textContent = "Sent to the assistant. Its progress shows in the chat below.";
@@ -190,8 +191,8 @@ export const Builder = {
     box.replaceChildren(...[
       el("h3", { text: conflicts.length ? `Where your documents differ (${conflicts.length})` : "Where your documents differ" }),
       draft.precedence
-        ? el("p", { class: "note" }, el("span", { text: `${docTitle(draft.precedence.doc)} says which document wins: ` }), el("q", { text: draft.precedence.quote }))
-        : el("p", { class: "note", text: "None of your documents says which one wins when they differ. Choose for each difference, or leave it open: applicants then see that you have not decided." }),
+        ? el("p", { class: "note" }, el("span", { text: `Precedence stated in ${docTitle(draft.precedence.doc)}: ` }), el("q", { text: draft.precedence.quote }))
+        : el("p", { class: "note", text: "None of your documents says which one governs when they differ. Pick the governing document for each difference, or leave it open so applicants know to ask you." }),
       conflicts.length ? null : el("p", { text: "The assistant found no differences." }),
       conflicts.map((c, i) => {
         const card = Builder.card();
@@ -260,7 +261,7 @@ export const Builder = {
     const docs = Object.fromEntries(Builder.draftDocs.map((d) => [d.id, d.text]));
     const problems = checkCard(card, docs);
     document.querySelector("#publish-files").replaceChildren(...["agent-manifest.json", `${name}.network.json`, "links.json", "rulecard.json", ...card.documents.map((d) => d.file)].map((f) => el("li", {}, el("code", { text: f }))));
-    document.querySelector("#publish-address").textContent = `<your call page's folder>/${name}`;
+    document.querySelector("#publish-address").textContent = `https://organizer.example/call/${name}`;
     const status = document.querySelector("#publish-status");
     status.textContent = problems.length ? `Fix before publishing: ${problems.join("; ")}` : "";
     document.querySelector("#download").disabled = problems.length > 0;

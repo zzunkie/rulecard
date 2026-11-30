@@ -21,30 +21,30 @@
     <main class="steps">
       <section aria-labelledby="docs-heading">
         <h2 id="docs-heading">Your documents</h2>
-        <p class="note">Paste each document separately: the overview page, the official rules, the FAQ. They stay in this browser until you ask the assistant to read them.</p>
+        <p class="note">Paste each document in its own box, such as the overview page, the official rules or an FAQ.</p>
         <div id="docs"></div>
         <p><button type="button" id="add-doc" class="secondary">Add a document</button></p>
         <div class="examples">
-          <p>Or load a fictional example. Each one comes with the draft the assistant saved for it, so you can try the review without an AI key.</p>
+          <p>Or load a fictional example, with its documents only or with the draft the assistant saved for it. The saved draft lets you try the review without an AI key.</p>
           <ul id="examples"></ul>
         </div>
       </section>
 
       <section aria-labelledby="draft-heading">
-        <h2 id="draft-heading">Draft</h2>
+        <h2 id="draft-heading">The assistant's draft</h2>
         <p><button type="button" id="ask-draft">Ask the assistant to draft the Rulecard</button></p>
         <p id="draft-status" class="note" role="status"></p>
         <p id="stale" class="warn" hidden>Your documents changed after the draft. Ask the assistant to draft again before you publish.</p>
       </section>
 
       <section id="review" aria-labelledby="review-heading" hidden>
-        <h2 id="review-heading">Review</h2>
+        <h2 id="review-heading">Differences and values</h2>
         <div id="differences"></div>
         <div id="values"></div>
       </section>
 
       <section id="publish" aria-labelledby="publish-heading" hidden>
-        <h2 id="publish-heading">Publish</h2>
+        <h2 id="publish-heading">Rulecard files</h2>
         <div class="publish-fields">
           <label>Short name for the files
             <input id="slug" type="text" placeholder="harborline">
@@ -57,13 +57,13 @@
         <p id="publish-status" class="warn" role="status"></p>
         <p class="note">Put these files in the folder of your call page:</p>
         <ul id="publish-files" class="files"></ul>
-        <p class="note">Serve <code>agent-manifest.json</code>, the network file and <code>links.json</code> with <code>Access-Control-Allow-Origin: *</code>, so applicants' tools and other sites' agents can read them. Your Rulecard address is <code id="publish-address"></code>.</p>
+        <p class="note">Serve <code>agent-manifest.json</code>, the network file and <code>links.json</code> with <code>Access-Control-Allow-Origin: *</code>, so applicants' tools and other sites' agents can read them. If your call page is at <code>https://organizer.example/call/</code>, your Rulecard address is <code id="publish-address"></code>.</p>
       </section>
 
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
         <h2 id="assistant-heading">Assistant</h2>
         <p class="assistant-note">Your documents and messages go to the LLM provider you choose in the settings below.</p>
-        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still edit your documents.</p>
+        <p id="assistant-status" role="status">Loading the assistant…</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
           <div class="assistant-panels">

@@ -3,7 +3,7 @@
 // runtime's own confirmation dialog.
 
 export class AssistantMount {
-  static GREETING = "I answer questions about this call from its official documents, and quote the sentence I rely on.";
+  static GREETING = "I answer questions about this call from its official documents and quote the exact sentences.";
 
   static async start() {
     const status = document.querySelector("#assistant-status");
@@ -23,7 +23,7 @@ export class AssistantMount {
       const needsKey = !booted.engine.mockLLM
         && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
       status.textContent = needsKey
-        ? "The assistant needs your AI provider key. Add it in AI model settings below. The documents on this page are readable without one."
+        ? "Connect an AI provider or paste an API key in AI model settings below to ask questions."
         : "Assistant connected to this page.";
       if (!needsKey) {
         AssistantMount.greet();
