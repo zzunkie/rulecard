@@ -21,11 +21,16 @@
       <section aria-labelledby="checks-heading">
         <h2 id="checks-heading">Checks</h2>
         <ul class="checks-list">
-          <li><button type="button" data-ask="0">Invalid network</button> <span>A call site whose network asks an agent it never defines.</span></li>
-          <li><button type="button" data-ask="1">Composition cycle</button> <span>Loop A asks Loop B, Loop B asks Loop C, and Loop C asks Loop A again.</span></li>
-          <li><button type="button" data-ask="2">Over budget</button> <span>Five calls in one message, one more than the runtime allows.</span></li>
-          <li><button type="button" data-ask="3">Denied origin</button> <span>A call site whose origin this lab's manifest denies.</span></li>
+          <li><button type="button" data-ask="0">Invalid network</button> <span>A call site whose network asks an agent it never defines.</span>
+            <details><summary>Result on the live sites</summary><blockquote><p>Error from tool 'broken_rulecard': Network 'broken_rulecard' (rulecard-fx-broken.vercel.app) failed validation: Agent 'rules_desk' references missing tool 'missing_officer'.</p></blockquote></details></li>
+          <li><button type="button" data-ask="1">Composition cycle</button> <span>Loop A asks Loop B, Loop B asks Loop C, and Loop C asks Loop A again.</span>
+            <details><summary>Result on the live sites</summary><p class="note">You agree to three calls, to Loop A, Loop B and Loop C. The runtime then leaves Loop A out of Loop C's tools because Loop A is already in the call chain, and Loop C replies:</p><blockquote><p>Stopped: loop_a is already in this request's call chain, so the runtime did not let me call it again.</p></blockquote></details></li>
+          <li><button type="button" data-ask="2">Over budget</button> <span>Five calls in one message, one more than the runtime allows.</span>
+            <details><summary>Result on the live sites</summary><p class="note">Harborline, Northfield, Riverton and Lantern answer. The fifth call is refused:</p><blockquote><p>Skipped Lantern Indie Game Jam (copy): the per-query limit of 4 third-party calls was reached.</p></blockquote></details></li>
+          <li><button type="button" data-ask="3">Denied origin</button> <span>A call site whose origin this lab's manifest denies.</span>
+            <details><summary>Result on the live sites</summary><blockquote><p>Error from tool 'denied_rulecard': Policy: rulecard-fx-denied.vercel.app is not in interop_lab's allowed_peers; refusing to contact it.</p></blockquote></details></li>
         </ul>
+        <p class="note">Results recorded on 30 November 2026 with claude-haiku-5-5. To run the checks yourself, add your AI provider key in the settings below.</p>
       </section>
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
         <h2 id="assistant-heading">Assistant</h2>

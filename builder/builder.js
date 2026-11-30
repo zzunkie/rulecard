@@ -87,15 +87,30 @@ export const Builder = {
   renderExamples() {
     const list = document.querySelector("#examples");
     list.replaceChildren(...Object.entries(Builder.examples).map(([slug, example]) => {
-      const button = el("button", { type: "button", class: "link", text: example.title });
-      button.addEventListener("click", () => {
+      const load = () => {
         Builder.docs = example.documents.map((d) => ({ ...d }));
         Builder.saveDocs();
         Builder.renderDocs();
         document.querySelector("#slug").value = slug;
-      });
-      return el("li", {}, button);
+      };
+      const button = el("button", { type: "button", class: "link", text: example.title });
+      button.addEventListener("click", load);
+      if (!example.recorded) return el("li", {}, button);
+      const saved = el("button", { type: "button", class: "link", text: "with the assistant's saved draft" });
+      saved.addEventListener("click", () => { load(); Builder.loadRecorded(example.recorded); });
+      return el("li", {}, button, el("span", { class: "or", text: " or " }), saved);
     }));
+  },
+
+  // A draft the assistant saved for an example in a live run goes through the same checks
+  // as a new one, so the review and the download work without an AI key.
+  loadRecorded(recorded) {
+    const status = document.querySelector("#draft-status");
+    const result = Builder.saveDraft(recorded.draft);
+    if (!result.ok) { status.textContent = result.reason; return; }
+    const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${recorded.recorded}T00:00:00Z`));
+    status.textContent = `This is the draft the assistant saved for this example on ${day} (${recorded.model}). Review it below, or ask the assistant to draft it again.`;
+    document.querySelector("#review").scrollIntoView({ behavior: "smooth", block: "start" });
   },
 
   renderDocs() {

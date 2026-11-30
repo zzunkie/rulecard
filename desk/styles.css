@@ -163,3 +163,13 @@ cite { display: block; font-size: 12px; font-style: normal; color: var(--muted);
   tr.detail > td { border: 0; }
   .detail-grid { grid-template-columns: 1fr; }
 }
+
+.example-answer { margin: 0 0 16px; font-size: 14px; }
+.example-answer summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.example-answer .note { margin: 8px 0; }
+.example-q { margin: 0 0 8px; padding: 8px 12px; background: var(--quote-bg); border-radius: 6px; }
+.example-a table { font-size: 14px; table-layout: fixed; }
+.example-a th, .example-a td { text-align: left; vertical-align: top; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); }
+.example-a th:nth-child(1) { width: 22%; }
+.example-a th:nth-child(2) { width: 18%; }
+.example-a th:nth-child(3) { width: auto; }

@@ -3,5 +3,10 @@
 .checks-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .checks-list li { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
 .checks-list button { min-width: 180px; }
+.checks-list details { flex-basis: 100%; margin-left: 192px; font-size: 14px; }
+.checks-list summary { cursor: pointer; color: var(--accent); }
+.checks-list details .note { margin: 6px 0 0; }
+.checks-list + .note { margin-top: 14px; }
+@media (max-width: 700px) { .lab { padding-left: 16px; padding-right: 16px; } .checks-list details { margin-left: 0; } }
 .lab .assistant { grid-column: auto; margin-top: 0; }
 .top { max-width: 1040px; }

@@ -97,7 +97,7 @@
           ]
         }
       },
-      "instructions": "List each required item with its level: must, should or may, as the governing document states it. Answer judging and prize questions from the same sources.\n\n{answer_rules}\n\n{submission_sources}",
+      "instructions": "List each required item with its level: must, should or may, as the governing document states it, and quote the sentence for each item. Answer judging and prize questions from the same sources.\n\n{answer_rules}\n\n{submission_sources}",
       "tools": []
     }
   ]

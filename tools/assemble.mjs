@@ -170,6 +170,9 @@ for (const slug of Object.keys(config.calls)) {
   const ranked = card.documents.every((d) => d.rank != null);
   const docs = ranked ? [...card.documents].sort((a, b) => b.rank - a.rank) : card.documents;
   examples[slug] = { title: card.call.title, documents: docs.map((d) => ({ id: d.id, title: d.title, text: readFileSync(join(root, "calls", slug, d.file), "utf8").trim() })) };
+  // A draft the assistant saved for this example in a live run, so the review can be tried without an AI key.
+  const recorded = join(root, "builder", "recorded", `${slug}.json`);
+  if (existsSync(recorded)) examples[slug].recorded = JSON.parse(readFileSync(recorded, "utf8"));
 }
 writeFileSync(join(builder, "examples.json"), JSON.stringify(examples, null, 2) + "\n");
 writeFileSync(join(builder, `${BUILDER_NETWORK}.hocon`), builderHocon());

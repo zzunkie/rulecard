@@ -23,7 +23,7 @@ node tools/assemble.mjs local     # builds dist/local from sites.json
 tools/serve-local.sh              # serves each site on its own port
 ```
 
-Then open the desk at http://127.0.0.1:8100/, the builder at http://127.0.0.1:8105/ and the lab at http://127.0.0.1:8106/. The example calls are on ports 8101 to 8104. The table in the desk needs no AI key; the assistants need a key from any provider the runtime supports, or a free OpenRouter connection, set in "AI model settings".
+Then open the desk at http://127.0.0.1:8100/, the builder at http://127.0.0.1:8105/ and the lab at http://127.0.0.1:8106/. The example calls are on ports 8101 to 8104. The table in the desk needs no AI key; the assistants need a key from any provider the runtime supports, or a free OpenRouter connection, set in "AI model settings". Without a key you can still load each example in the builder with the draft the assistant saved for it (`builder/recorded/`), read an answer the desk's assistant gave on the live sites, and see the result of each lab check.
 
 To deploy your own copy, add an environment to `sites.json`, then run `node tools/assemble.mjs <env>` and `node tools/deploy.mjs <env>` (Vercel, one project per site).
 
