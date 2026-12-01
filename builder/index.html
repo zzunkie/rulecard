@@ -15,7 +15,7 @@
   <body>
     <header class="top">
       <h1>Rulecard Builder</h1>
-      <p class="lede">For organizers of hackathons, grants and challenges. Paste the call's documents, and the assistant drafts its Rulecard and lists every place where the documents disagree. You decide which text applies, then publish the files next to your call page.</p>
+      <p class="lede">For organizers of hackathons, grants and challenges. Paste the call's documents, and the assistant drafts its Rulecard and lists where the documents disagree, with a quote from each. You decide which text applies, then publish the files next to your call page.</p>
     </header>
 
     <main class="steps">
@@ -57,7 +57,7 @@
         <p id="publish-status" class="warn" role="status"></p>
         <p class="note">Put these files in the folder of your call page:</p>
         <ul id="publish-files" class="files"></ul>
-        <p class="note">Serve <code>agent-manifest.json</code>, the network file and <code>links.json</code> with <code>Access-Control-Allow-Origin: *</code>, so applicants' tools and other sites' agents can read them. If your call page is at <code>https://organizer.example/call/</code>, your Rulecard address is <code id="publish-address"></code>.</p>
+        <p class="note">Other sites' agents read these files from the browser, so they are served with <code>Access-Control-Allow-Origin: *</code>. The download includes <code>vercel.json</code> and <code>_headers</code>, which set it on Vercel, Netlify and Cloudflare Pages. If your call page is at <code>https://organizer.example/call/</code>, your Rulecard address is <code id="publish-address"></code>.</p>
       </section>
 
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">

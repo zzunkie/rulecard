@@ -1,7 +1,8 @@
 // Registers the Rulecard Desk's read actions with the agent runtime.
 // agent-manifest.json loads this module through "actions.module". Only the names in
 // "actions.agentTools" become model tools, called website_<name>.
-// Neither action returns the visitor's situation from the page form.
+// get_situation returns what the visitor entered in "Your situation", so the assistant
+// does not ask for it again.
 
 import { Desk } from "./desk.js";
 import { wallClock } from "./lib/time.js";
@@ -9,6 +10,7 @@ import { wallClock } from "./lib/time.js";
 class SiteActions {
   static registerActions(actions) {
     actions.register(SiteActions.getCallsAction());
+    actions.register(SiteActions.getSituationAction());
     actions.register(SiteActions.localTimeAction());
   }
 
@@ -29,13 +31,23 @@ class SiteActions {
         return {
           title: card?.call.title || call.title,
           organizer: card?.call.organizer || null,
-          rulecard_tool: call.url.split("/").pop(),
+          rulecard_tool: call.slot || call.url.split("/").pop(),
           rulecard_url: call.url,
           official_page: call.data?.official || null,
           read_on_page: call.status === "ready",
           dates: (card?.deadlines || []).map((d) => ({ label: d.label || d.id, at: d.at, time_zone: d.tz })),
         };
       }),
+    };
+  }
+
+  static getSituationAction() {
+    return {
+      name: "get_situation",
+      description: "Read what the visitor entered in Your situation on this page: country, region, date of birth, student status, team size, whether the project is new, and whether they are linked to an organizer or sponsor. Missing fields were left empty.",
+      effect: "read",
+      inputSchema: { type: "object", properties: {}, additionalProperties: false },
+      execute: () => ({ situation: { ...Desk.profile }, today: new Date().toISOString().slice(0, 10) }),
     };
   }
 

@@ -7,6 +7,8 @@ import { describeDeadline, offsetMatchesZone } from "../lib/time.js";
 
 const load = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 const profiles = load("../desk/examples.json");
+// Example applicants give a birth date, so ages are computed for a fixed day of entry.
+const CTX = { today: "2026-12-01T00:00:00Z" };
 const cards = Object.fromEntries(["harborline", "northfield", "riverton", "lantern"].map((s) => [s, load(`../calls/${s}/rulecard.json`)]));
 
 const E = "eligible", N = "not_eligible", Q = "needs_check";
@@ -20,7 +22,7 @@ const key = {
 for (const [pid, row] of Object.entries(key)) {
   for (const [slug, want] of Object.entries(row)) {
     test(`${pid} × ${slug} → ${want}`, () => {
-      assert.equal(evaluateCall(cards[slug], profiles[pid]).verdict, want);
+      assert.equal(evaluateCall(cards[slug], profiles[pid], CTX).verdict, want);
     });
   }
 }
@@ -28,17 +30,17 @@ for (const [pid, row] of Object.entries(key)) {
 const failed = (r) => r.checks.filter((c) => c.ok === false).map((c) => c.id).sort();
 
 test("reasons match the answer key", () => {
-  assert.deepEqual(failed(evaluateCall(cards.harborline, profiles.P2)), ["age"]);
-  assert.deepEqual(failed(evaluateCall(cards.harborline, profiles.P3)), ["countries", "team_size"]);
-  assert.deepEqual(failed(evaluateCall(cards.riverton, profiles.P3)), ["countries", "new_projects"]);
-  assert.deepEqual(failed(evaluateCall(cards.riverton, profiles.P1)), ["countries"]);
-  assert.deepEqual(failed(evaluateCall(cards.northfield, profiles.P1)), ["age", "students"]);
-  assert.deepEqual(evaluateCall(cards.riverton, profiles.P2).conditions, ["parent or guardian consent"]);
-  assert.deepEqual(evaluateCall(cards.lantern, profiles.P2).conditions, ["parent or guardian consent"]);
+  assert.deepEqual(failed(evaluateCall(cards.harborline, profiles.P2, CTX)), ["age"]);
+  assert.deepEqual(failed(evaluateCall(cards.harborline, profiles.P3, CTX)), ["countries", "team_size"]);
+  assert.deepEqual(failed(evaluateCall(cards.riverton, profiles.P3, CTX)), ["countries", "new_projects"]);
+  assert.deepEqual(failed(evaluateCall(cards.riverton, profiles.P1, CTX)), ["countries"]);
+  assert.deepEqual(failed(evaluateCall(cards.northfield, profiles.P1, CTX)), ["age", "students"]);
+  assert.deepEqual(evaluateCall(cards.riverton, profiles.P2, CTX).conditions, ["parent or guardian consent"]);
+  assert.deepEqual(evaluateCall(cards.lantern, profiles.P2, CTX).conditions, ["parent or guardian consent"]);
 });
 
 test("Northfield P2 shows all three documents", () => {
-  const r = evaluateCall(cards.northfield, profiles.P2);
+  const r = evaluateCall(cards.northfield, profiles.P2, CTX);
   assert.deepEqual(r.readings.map((x) => [x.from[0].doc, x.verdict]), [["guide", E], ["regulations", N], ["faq", E]]);
 });
 
@@ -69,4 +71,20 @@ test("organizer times get the right offset", async () => {
   assert.equal(zonedToISO("2027-01-12T01:00", "Asia/Kolkata"), "2027-01-12T01:00:00+05:30");
   assert.throws(() => zonedToISO("2027-03-14T02:30", "America/New_York"));
   assert.throws(() => zonedToISO("2027-02-01T17:00", "Mars/Olympus"));
+});
+
+test("age measured at entry: turning 18 before the deadline means entering from the birthday", () => {
+  const r = evaluateCall(cards.harborline, { country: "KR", birth_date: "2008-12-20", team_size: 1 }, CTX);
+  assert.equal(r.verdict, E);
+  assert.ok(r.conditions.includes("Enter on or after 20 December 2026."));
+});
+
+test("age measured at entry: turning 18 after the deadline is too late", () => {
+  const r = evaluateCall(cards.harborline, { country: "KR", birth_date: "2009-03-01", team_size: 1 }, CTX);
+  assert.equal(r.verdict, N);
+});
+
+test("excluded groups: a person linked to the organizer must check", () => {
+  assert.equal(evaluateCall(cards.harborline, { ...profiles.P1, affiliated: "yes" }, CTX).verdict, Q);
+  assert.equal(evaluateCall(cards.harborline, { ...profiles.P1, affiliated: "no" }, CTX).verdict, E);
 });

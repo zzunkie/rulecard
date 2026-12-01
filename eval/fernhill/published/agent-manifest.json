@@ -1,0 +1,274 @@
+{
+  "brand": "Fernhill Community Data Fellowship · Rulecard",
+  "networks": [
+    {
+      "name": "fernhill_rulecard",
+      "front_man": "rules_desk",
+      "hocon": "./fernhill_rulecard.network.json",
+      "description": "Rulecard for the Fernhill Community Data Fellowship: official answers about eligibility, deadlines and what to submit, quoting the organizer's documents.",
+      "tags": [
+        "rulecard",
+        "grant"
+      ],
+      "sample_queries": []
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This Rulecard calls no other site."
+  },
+  "agent_mcp": {
+    "protocol": "fernhill-rulecard-agent-mcp/v1",
+    "network": "fernhill_rulecard",
+    "front_man": "rules_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "linking": {
+    "protocol": "fernhill-rulecard-link/v1",
+    "exports": [
+      {
+        "network": "fernhill_rulecard",
+        "front_man": "rules_desk",
+        "aliases": [
+          "fernhill_rulecard",
+          "rules_desk"
+        ],
+        "url": "fernhill_rulecard"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "rulecard": {
+    "profile": "rulecard/0",
+    "card": "./rulecard.json",
+    "official_page": "https://rulecard-fernhill.vercel.app/",
+    "data": {
+      "schema": "rulecard/0",
+      "call": {
+        "slug": "fernhill",
+        "title": "Fernhill Community Data Fellowship",
+        "organizer": "Fernhill Foundation",
+        "kind": "grant",
+        "official_page": "https://rulecard-fernhill.vercel.app/"
+      },
+      "documents": [
+        {
+          "id": "overview",
+          "title": "Overview",
+          "file": "docs/overview.md",
+          "rank": null
+        },
+        {
+          "id": "terms",
+          "title": "Terms",
+          "file": "docs/terms.md",
+          "rank": null
+        },
+        {
+          "id": "faq",
+          "title": "FAQ",
+          "file": "docs/faq.md",
+          "rank": null
+        }
+      ],
+      "precedence": {
+        "stated_in": null,
+        "quote": null,
+        "chosen_by_organizer": true
+      },
+      "deadlines": [
+        {
+          "id": "submission",
+          "label": "Submission deadline",
+          "at": "2027-02-15T23:59:00-08:00",
+          "tz": "America/Los_Angeles",
+          "source": {
+            "doc": "terms",
+            "quote": "Applications must be submitted by 11:59 PM Pacific Time on February 15, 2027."
+          }
+        }
+      ],
+      "eligibility": {
+        "min_age": 18,
+        "max_age": null,
+        "guardian_consent_under": null,
+        "countries": {
+          "mode": "only",
+          "list": [
+            "US"
+          ],
+          "subregions_excluded": [],
+          "subregions_only": [
+            "US-WA",
+            "US-OR",
+            "US-ID"
+          ],
+          "region_names": {
+            "US-WA": "Washington",
+            "US-OR": "Oregon",
+            "US-ID": "Idaho"
+          }
+        },
+        "students": null,
+        "team_size": {
+          "min": 1,
+          "max": 3
+        },
+        "new_projects_only": false,
+        "age_on": "entry",
+        "excluded_groups": [
+          "Employees of the Fernhill Foundation",
+          "Immediate family members of Fernhill Foundation employees"
+        ],
+        "sources": {
+          "age": {
+            "doc": "terms",
+            "quote": "Applicants must be at least 18 years old when they apply and must reside in Washington, Oregon or Idaho."
+          },
+          "countries": {
+            "doc": "terms",
+            "quote": "Applicants must be at least 18 years old when they apply and must reside in Washington, Oregon or Idaho."
+          },
+          "team_size": {
+            "doc": "terms",
+            "quote": "Individuals and teams of up to three people may apply."
+          },
+          "new_projects": {
+            "doc": "faq",
+            "quote": "Existing projects are welcome if the fellowship funds a new phase of the work."
+          },
+          "excluded_groups": {
+            "doc": "terms",
+            "quote": "Employees of the Fernhill Foundation and their immediate family members may not apply."
+          }
+        }
+      },
+      "submission": [
+        {
+          "id": "proposal",
+          "level": "must",
+          "label": "Project proposal of up to 500 words",
+          "detail": "Project proposal of up to 500 words",
+          "sources": [
+            {
+              "doc": "terms",
+              "quote": "Each application must include a project proposal of no more than 500 words and a budget."
+            }
+          ]
+        },
+        {
+          "id": "budget",
+          "level": "must",
+          "label": "Budget",
+          "detail": "Budget",
+          "sources": [
+            {
+              "doc": "terms",
+              "quote": "Each application must include a project proposal of no more than 500 words and a budget."
+            }
+          ]
+        },
+        {
+          "id": "reference_letters",
+          "level": "must",
+          "label": "Reference letters",
+          "detail": "Reference letters",
+          "sources": [
+            {
+              "doc": "faq",
+              "quote": "Two reference letters are required, from people who know your work in the community."
+            }
+          ]
+        }
+      ],
+      "judging": [],
+      "prizes": [],
+      "conflicts": [
+        {
+          "item": "Submission deadline",
+          "field": "deadlines",
+          "between": [
+            {
+              "doc": "overview",
+              "quote": "Applications close: February 15, 2027 at 12:00 PM Pacific Time"
+            },
+            {
+              "doc": "terms",
+              "quote": "Applications must be submitted by 11:59 PM Pacific Time on February 15, 2027."
+            }
+          ],
+          "resolution": "Terms applies (the organizer's choice): \"Applications must be submitted by 11:59 PM Pacific Time on February 15, 2027.\"",
+          "status": "resolved"
+        },
+        {
+          "item": "Where entrants may live",
+          "field": "eligibility",
+          "between": [
+            {
+              "doc": "overview",
+              "quote": "Residents of Washington and Oregon"
+            },
+            {
+              "doc": "terms",
+              "quote": "Applicants must be at least 18 years old when they apply and must reside in Washington, Oregon or Idaho."
+            }
+          ],
+          "resolution": "Terms applies (the organizer's choice): \"Applicants must be at least 18 years old when they apply and must reside in Washington, Oregon or Idaho.\"",
+          "status": "resolved"
+        },
+        {
+          "item": "Reference letters: number and level",
+          "field": "submission",
+          "between": [
+            {
+              "doc": "overview",
+              "quote": "Two reference letters"
+            },
+            {
+              "doc": "terms",
+              "quote": "Applicants should include one reference letter."
+            }
+          ],
+          "resolution": "Overview applies (the organizer's choice): \"Two reference letters\"",
+          "status": "resolved"
+        },
+        {
+          "item": "Reference letters: number and level",
+          "field": "submission",
+          "between": [
+            {
+              "doc": "faq",
+              "quote": "Two reference letters are required, from people who know your work in the community."
+            },
+            {
+              "doc": "terms",
+              "quote": "Applicants should include one reference letter."
+            }
+          ],
+          "resolution": "FAQ applies (the organizer's choice): \"Two reference letters are required, from people who know your work in the community.\"",
+          "status": "resolved"
+        }
+      ],
+      "updated_at": "2026-12-01T12:31:26.026Z"
+    }
+  }
+}

@@ -9,6 +9,13 @@ import { COUNTRY_CODES } from "./lib/countries.js";
 const PROFILE_KEY = "rulecard-desk-profile-v1";
 const ADDED_KEY = "rulecard-desk-added-v1";
 const ZONE_KEY = "rulecard-desk-zone-v1";
+const SLOT_KEY = "rulecard-desk-slots-v1";
+// The desk network's link slots (desk/network.mjs ADDED_SLOTS). An added call stored
+// under a slot can be asked in the chat; the runtime reads the slot's address from the
+// key below and adds its origin to the allowed peers for this browser.
+const ADDED_SLOTS = ["added_call_1", "added_call_2"];
+const SITE_BASE = new URL("./", import.meta.url).href.replace(/\/$/, "");
+const linkKey = (slot) => `nsdeploy-link-v1::${SITE_BASE}::rulecard_desk::${slot}`;
 const FETCH_TIMEOUT_MS = 10000;
 
 const VERDICT_WORDS = { eligible: "Yes", not_eligible: "No", needs_check: "Needs check" };
@@ -96,17 +103,29 @@ export const Desk = {
   },
 
   async start() {
-    Desk.profile = store.get(PROFILE_KEY, {});
+    // Earlier versions saved an age; the form now asks for the date of birth.
+    const stored = store.get(PROFILE_KEY, null);
+    const { age, ...saved } = stored || {};
+    Desk.profile = saved;
     Desk.zoneSetting = store.get(ZONE_KEY, null);
     let listed = [];
     try { listed = await fetchJson(new URL("calls.json", import.meta.url).href); } catch (error) { console.error(error); }
     const added = store.get(ADDED_KEY, []);
     const urls = [...listed.map((c) => c.url), ...added.filter((u) => !listed.some((c) => c.url === u))];
-    Desk.calls = urls.map((url) => ({ url, title: listed.find((c) => c.url === url)?.title || new URL(url).host, status: "waiting" }));
+    const slots = store.get(SLOT_KEY, {});
+    Desk.calls = urls.map((url) => ({
+      url,
+      title: listed.find((c) => c.url === url)?.title || new URL(url).host,
+      status: "waiting",
+      slot: Object.keys(slots).find((slot) => slots[slot] === url) || null,
+    }));
     Desk.fillForm();
-    await Desk.fillExamples();
-    Desk.renderReadLine();
+    const examples = await Desk.fillExamples();
+    // A first visit shows an example applicant, so the table has verdicts to read.
+    if (!stored && examples?.P2) Desk.showExample(examples.P2);
     Desk.render();
+    // The listed calls are read at once: their Rulecards are public files.
+    Desk.readAll(Desk.calls);
     document.querySelector("#profile").addEventListener("input", Desk.onProfileInput);
     document.querySelector("#zone").addEventListener("input", (event) => {
       Desk.zoneSetting = event.target.value;
@@ -117,23 +136,8 @@ export const Desk = {
   },
 
   // --- reading Rulecards -------------------------------------------------------
-  renderReadLine() {
-    const line = document.querySelector("#read-line");
-    line.replaceChildren();
-    const waiting = Desk.calls.filter((c) => c.status === "waiting");
-    if (!waiting.length) return;
-    const hosts = [...new Set(waiting.map((c) => new URL(c.url).host))];
-    const button = el("button", { type: "button", text: waiting.length === 1 ? "Read this Rulecard" : `Read these ${waiting.length} Rulecards` });
-    button.addEventListener("click", () => Desk.readAll(waiting));
-    line.append(
-      el("p", { text: `To fill the table, this page reads the public Rulecard files on ${hosts.join(", ")}.` }),
-      button,
-    );
-  },
-
   async readAll(calls) {
     for (const call of calls) call.status = "loading";
-    Desk.renderReadLine();
     Desk.render();
     await Promise.all(calls.map(async (call) => {
       try {
@@ -163,8 +167,17 @@ export const Desk = {
     status.textContent = `Reading ${new URL(url).host}…`;
     await Desk.readAll([call]);
     if (call.status === "ready") {
-      status.textContent = `Added ${call.title}.`;
       store.set(ADDED_KEY, [...store.get(ADDED_KEY, []), call.url]);
+      const slots = store.get(SLOT_KEY, {});
+      const free = ADDED_SLOTS.find((slot) => !slots[slot]);
+      if (free) {
+        try { localStorage.setItem(linkKey(free), call.url); } catch { /* chat keeps the listed calls only */ }
+        store.set(SLOT_KEY, { ...slots, [free]: call.url });
+        call.slot = free;
+        status.textContent = `Added ${call.title}. The assistant can ask its Rulecard too.`;
+      } else {
+        status.textContent = `Added ${call.title} to the table. The assistant asks at most ${ADDED_SLOTS.length} added calls.`;
+      }
       input.value = "";
     } else {
       status.textContent = call.error;
@@ -191,7 +204,8 @@ export const Desk = {
     const form = document.querySelector("#profile");
     const p = Desk.profile;
     form.country.value = p.country || "";
-    form.age.value = p.age ?? "";
+    form.birth_date.value = p.birth_date || "";
+    form.affiliated.value = p.affiliated || "";
     form.student_level.value = p.student_level || "";
     form.team_size.value = p.team_size ?? "";
     form.project.value = p.project || "";
@@ -233,12 +247,14 @@ export const Desk = {
     Desk.profile = {
       country: form.country.value || undefined,
       subregion: countryChanged ? undefined : form.subregion.value || undefined,
-      age: num(form.age.value),
+      birth_date: form.birth_date.value || undefined,
+      affiliated: form.affiliated.value || undefined,
       student_level: form.student_level.value || undefined,
       team_size: num(form.team_size.value),
       project: form.project.value || undefined,
     };
     store.set(PROFILE_KEY, Desk.profile);
+    document.querySelector("#profile-note").textContent = "";
     if (countryChanged) Desk.fillRegions();
     Desk.render();
   },
@@ -250,14 +266,20 @@ export const Desk = {
     list.replaceChildren(...Object.values(examples).map((example) => {
       const button = el("button", { type: "button", class: "link", text: example.label });
       button.addEventListener("click", () => {
-        const { label, ...profile } = example;
-        Desk.profile = profile;
+        Desk.showExample(example);
         store.set(PROFILE_KEY, Desk.profile);
-        Desk.writeForm();
         Desk.render();
       });
       return el("li", {}, button);
     }));
+    return examples;
+  },
+
+  showExample(example) {
+    const { label, ...profile } = example;
+    Desk.profile = profile;
+    Desk.writeForm();
+    document.querySelector("#profile-note").textContent = `Showing an example applicant: ${label.charAt(0).toLowerCase() + label.slice(1)}. Change any field to use your own situation.`;
   },
 
   // --- the table -----------------------------------------------------------------
@@ -271,7 +293,7 @@ export const Desk = {
     const body = el("tbody", { class: `call ${call.status}` });
     const host = new URL(call.url).host;
     if (call.status !== "ready") {
-      const message = { waiting: "Not read yet. Use the Read button above the table.", loading: "Reading…", failed: call.error }[call.status];
+      const message = { waiting: "Reading…", loading: "Reading…", failed: call.error }[call.status];
       body.append(el("tr", {},
         el("th", { scope: "row", "data-label": "Call" }, el("span", { class: "call-title", text: call.title }), el("span", { class: "host", text: host })),
         el("td", { colspan: "4", class: "pending", text: message })));
@@ -286,6 +308,8 @@ export const Desk = {
     const items = card.submission || [];
     const conflicts = card.conflicts || [];
     const open = conflicts.filter((c) => c.status === "open");
+    // A deadline the documents disagree on, with nothing deciding it, shows every reading.
+    const openDeadline = deadline && open.find((c) => c.field === "deadlines" && (c.readings || []).some((r) => r.deadline?.id === deadline.id));
 
     const detailId = `detail-${call.network}`;
     const toggle = el("button", { type: "button", class: "link", "aria-expanded": "false", "aria-controls": detailId, text: "Sources and details" });
@@ -299,6 +323,9 @@ export const Desk = {
       el("td", { "data-label": "Can you enter?" },
         el("span", { class: `verdict ${result.verdict}`, text: VERDICT_WORDS[result.verdict] }),
         reason ? el("span", { class: "why", text: reason }) : null),
+      openDeadline ? el("td", { "data-label": "Deadline in your time" },
+        el("span", { class: "warn", text: "Not decided" }),
+        ...openDeadline.readings.map((r) => el("span", { class: "sub", text: `${docTitle(r.doc)}: ${Desk.formatDate(r.deadline.at, zone)} ${Desk.formatTime(r.deadline.at, zone)}` }))) :
       el("td", { "data-label": "Deadline in your time" },
         due ? el("span", { class: "when", text: Desk.formatDate(deadline.at, zone) }) : el("span", { text: "Not stated" }),
         due ? el("span", { text: Desk.formatTime(deadline.at, zone) }) : null,
@@ -328,7 +355,7 @@ export const Desk = {
       return missing[0] || "";
     }
     if (result.verdict === "not_eligible") return result.checks.filter((c) => c.ok === false).map((c) => c.text).join(" ");
-    if (result.conditions.length) return `With ${result.conditions.join(" and ")}.`;
+    if (result.conditions.length) return result.conditions.map((c) => (c.endsWith(".") ? c : `With ${c}.`)).join(" ");
     return "";
   },
 

@@ -54,3 +54,21 @@ test("an organizer's choice on an open eligibility difference sets the rules", (
   assert.equal(evaluateCall(card, profiles.P2).verdict, "not_eligible");
   assert.equal(evaluateCall(card, profiles.P3).verdict, "eligible");
 });
+
+test("the organizer's choice sets deadline, level and age, including a document with no age rule", async () => {
+  const { cardToDraft } = await import("./ideal-draft.mjs");
+  const { draftToCard, checkDraft } = await import("../lib/draft.js");
+  const { readFileSync } = await import("node:fs");
+  const card = JSON.parse(readFileSync(new URL("../calls/harborline/rulecard.json", import.meta.url), "utf8"));
+  const docs = card.documents.map((d) => ({ id: d.id, title: d.title, text: readFileSync(new URL(`../calls/harborline/${d.file}`, import.meta.url), "utf8") }));
+  const draft = cardToDraft(card);
+  assert.deepEqual(checkDraft(draft, docs), []);
+  const index = (item) => draft.conflicts.findIndex((c) => c.item === item);
+  const chosen = draftToCard(draft, docs, { [index("submission deadline")]: "overview", [index("video narration")]: "overview", [index("minimum age")]: "overview" });
+  assert.equal(chosen.deadlines.find((d) => d.id === "submission").at, "2027-02-01T23:45:00-05:00");
+  assert.equal(chosen.submission.find((s) => s.id === "video_narration").level, "must");
+  assert.equal(chosen.eligibility.min_age, null);
+  const open = draftToCard(draft, docs, { [index("submission deadline")]: "open" });
+  assert.equal(open.conflicts[index("submission deadline")].status, "open");
+  assert.equal(open.conflicts[index("submission deadline")].readings.length, 2);
+});

@@ -20,7 +20,7 @@
     <main class="layout">
       <section class="you" aria-labelledby="you-heading">
         <h2 id="you-heading">Your situation</h2>
-        <p class="note">Stays in this browser.</p>
+        <p class="note" id="profile-note" role="status"></p>
         <form id="profile" autocomplete="off">
           <label>Country you live in
             <select name="country"><option value="">Choose…</option></select>
@@ -28,8 +28,8 @@
           <label id="region-field" hidden>Region
             <select name="subregion"></select>
           </label>
-          <label>Age at the deadline
-            <input name="age" type="number" min="0" max="120" inputmode="numeric">
+          <label>Date of birth
+            <input name="birth_date" type="date" min="1900-01-01">
           </label>
           <label>Student status
             <select name="student_level">
@@ -51,6 +51,13 @@
               <option value="existing">Existing project</option>
             </select>
           </label>
+          <label>You or someone you live with works for an organizer or sponsor
+            <select name="affiliated">
+              <option value="">Choose…</option>
+              <option value="no">No</option>
+              <option value="yes">Yes</option>
+            </select>
+          </label>
         </form>
         <div class="examples">
           <p>Or try an example applicant:</p>
@@ -63,7 +70,6 @@
           <h2 id="calls-heading">Calls</h2>
           <label class="zone">Times in <select id="zone"></select></label>
         </div>
-        <div id="read-line" class="read-line"></div>
         <div class="table-wrap">
           <table id="calls-table">
             <thead>
@@ -91,20 +97,21 @@
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
         <h2 id="assistant-heading">Ask the organizers' Rulecards</h2>
         <p>For questions the table does not answer, the assistant asks each call's Rulecard after you approve each request.</p>
-        <p class="assistant-note">Messages go to the AI provider you choose below. The form on the left is not part of the chat, so include your age, country or student status in your question when it matters.</p>
-        <details class="example-answer">
-          <summary>See an answer from the live sites</summary>
-          <p class="note">Asked on 30 November 2026 with claude-haiku-5-5. The visitor agreed to four calls, one to each call's own site: rulecard-harborline.vercel.app, rulecard-northfield.vercel.app, rulecard-riverton.vercel.app and rulecard-lantern.vercel.app.</p>
-          <p class="example-q">“Can I narrate my demo video with a text-to-speech voice? Check each call.”</p>
+        <p class="assistant-note">The assistant reads your situation from the form when a question needs it. Messages go to the AI provider you choose below.</p>
+        <details class="example-answer" open>
+          <summary>An answer from the live sites</summary>
+          <p class="note">Asked on 1 December 2026 with claude-haiku-5-5. The visitor agreed to four requests, one to each call's own site: rulecard-harborline.vercel.app, rulecard-northfield.vercel.app, rulecard-riverton.vercel.app and rulecard-lantern.vercel.app.</p>
+          <p class="example-q">“We are a team of 5. One of us is 17 and lives in Quebec. Which calls can we enter?”</p>
           <div class="example-a">
-            <p>Short answer: the rules don't address text-to-speech narration in any of the four calls, but Harborline is the one that needs a closer look.</p>
-            <div class="table-wrap"><table><thead><tr><th scope="col">Call</th><th scope="col">Can I use a text-to-speech voice?</th><th scope="col">Rulecard's reasoning</th></tr></thead><tbody>
-              <tr><td><strong>Harborline Climate Hack</strong></td><td>Not forbidden by the Official Rules. The Overview says the video "must include the entrant explaining the project (not AI generated)," which would bar AI narration. The Rules say that if anything differs from them, "these Official Rules prevail."</td><td>The Rules don't say whether a synthetic voice counts as "the entrant explaining the project." The Rulecard suggests asking the organizer to confirm if you plan to use one.</td></tr>
-              <tr><td><strong>Northfield Student Builder Grant</strong></td><td>No rule either way.</td><td>None of the documents mentions narration, voiceover, text-to-speech or synthetic voices. The only video requirement is a video introducing the idea, with no length limit.</td></tr>
-              <tr><td><strong>Riverton Open Data Challenge</strong></td><td>No rule either way.</td><td>The documents set no rule on narration. The only demo video rule is that it must be under three minutes, per the Official Rules.</td></tr>
-              <tr><td><strong>Lantern Indie Game Jam</strong></td><td>No rule either way.</td><td>The documents set no rule on narration. The only video rule is that a gameplay video is optional.</td></tr>
+            <p>Based on the details you gave (a team of 5, one member aged 17 living in Quebec), only the <strong>Lantern Indie Game Jam</strong> looks open to you, and only with a parent or guardian's consent.</p>
+            <div class="table-wrap"><table><thead><tr><th scope="col">Call</th><th scope="col">Can your team enter?</th><th scope="col">Why (from the call's Rulecard)</th></tr></thead><tbody>
+              <tr><td><strong>Lantern Indie Game Jam</strong></td><td><strong>Yes</strong>, with parent or guardian consent for the 17-year-old</td><td>Rules: "Work alone or in a team of one to five people." Rules: "Anyone aged 13 or older may join, from any country." Rules: "Participants under 18 need a parent or guardian's consent."</td></tr>
+              <tr><td><strong>Riverton Open Data Challenge</strong></td><td><strong>No, as composed</strong></td><td>Rules: "Entrants must reside in the State of Colorado at the time of entry," and "every member must meet these conditions." The Quebec member fails this. The team of five is within the limit. The documents don't say whether a member can be replaced. Ask the organizer.</td></tr>
+              <tr><td><strong>Harborline Climate Hack</strong></td><td><strong>No, as composed</strong></td><td>Rules, Section 2: teams of "up to four (4)," so five is over the limit. The rules also require entrants to be "at least 18 years old at the time of entry," and they exclude "the Canadian province of Quebec." The documents don't say whether the team could enter with the ineligible members removed. Ask the organizer.</td></tr>
+              <tr><td><strong>Northfield Student Builder Grant</strong></td><td><strong>Not confirmed</strong></td><td>Team size has no limit. However, the documents conflict on age and student status. The guide says "Ages 16 to 24." The regulations require "aged 18 or older on the closing date" and enrollment at a university. The FAQ allows high school seniors who have been admitted to a university. The call card names no controlling document, so the organizer must decide. Quebec is not excluded.</td></tr>
             </tbody></table></div>
-            <p>For Harborline, the official page is https://rulecard-harborline.vercel.app/. For the others, the official pages are https://rulecard-northfield.vercel.app/, https://rulecard-riverton.vercel.app/ and https://rulecard-lantern.vercel.app/.</p>
+            <p>Official pages: Lantern https://rulecard-lantern.vercel.app/, Riverton https://rulecard-riverton.vercel.app/, Harborline https://rulecard-harborline.vercel.app/, Northfield https://rulecard-northfield.vercel.app/</p>
+            <p>The site's "Your situation" form shows different details (US, Colorado, high school senior, team of 3). I used the details you gave in this chat. If the form is yours, tell me and I can check again with those details.</p>
           </div>
         </details>
         <p id="assistant-status" role="status">Loading the assistant…</p>

@@ -2,7 +2,7 @@
 export function cardToDraft(card) {
   const flat = (e) => {
     const out = {};
-    for (const k of ["min_age", "max_age", "guardian_consent_under"]) if (e[k] != null) out[k] = e[k];
+    for (const k of ["min_age", "max_age", "guardian_consent_under", "age_on"]) if (e[k] != null) out[k] = e[k];
     if (e.countries) {
       const c = e.countries;
       out.countries = { mode: c.mode, list: c.list || [], subregions_excluded: c.subregions_excluded || [], subregions_only: c.subregions_only || [], region_names: Object.entries(c.region_names || {}).map(([code, name]) => ({ code, name })) };
@@ -21,7 +21,11 @@ export function cardToDraft(card) {
     submission: card.submission.map((s) => ({ id: s.id, level: s.level, label: s.label, doc: s.sources[0].doc, quote: s.sources[0].quote })),
     conflicts: card.conflicts.map((c) => ({
       item: c.item, field: c.field, between: c.between,
-      ...(c.readings ? { readings: c.readings.map((r) => ({ doc: r.doc, ...flat({ ...r.set, countries: r.set.countries }) })) } : {}),
+      ...(c.readings ? { readings: c.readings.map((r) => {
+        if (r.deadline) return { doc: r.doc, deadline_id: r.deadline.id, local: r.deadline.at.slice(0, 16), time_zone: r.deadline.tz };
+        if (r.item) return { doc: r.doc, item_id: r.item.id, level: r.item.level };
+        return { doc: r.doc, ...flat({ ...r.set, countries: r.set.countries }) };
+      }) } : {}),
     })),
   };
 }

@@ -236,7 +236,8 @@
                   "levels": [
                     "undergraduate"
                   ]
-                }
+                },
+                "age_on": "deadline"
               },
               "quote": "Applicants must be currently enrolled undergraduate students at an accredited university or college, in any country, and aged 18 or older on the closing date."
             },

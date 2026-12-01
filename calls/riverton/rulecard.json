@@ -89,7 +89,8 @@
         "doc": "rules",
         "quote": "Projects must be started during the entry period. Pre-existing projects will not be accepted."
       }
-    }
+    },
+    "age_on": "entry"
   },
   "submission": [
     {
@@ -159,7 +160,42 @@
         }
       ],
       "resolution": "The rules govern: only residents of Colorado can enter.",
-      "status": "resolved"
+      "status": "resolved",
+      "readings": [
+        {
+          "doc": "overview",
+          "quote": "All countries/territories",
+          "set": {
+            "countries": {
+              "mode": "all",
+              "list": [],
+              "subregions_excluded": [],
+              "subregions_only": [],
+              "region_names": {}
+            }
+          }
+        },
+        {
+          "doc": "rules",
+          "quote": "Entrants must reside in the State of Colorado at the time of entry.",
+          "set": {
+            "countries": {
+              "mode": "only",
+              "list": [
+                "US"
+              ],
+              "subregions_only": [
+                "US-CO"
+              ],
+              "subregions_excluded": [],
+              "also_excluded": null,
+              "region_names": {
+                "US-CO": "Colorado"
+              }
+            }
+          }
+        }
+      ]
     },
     {
       "item": "new or existing projects",
@@ -175,7 +211,23 @@
         }
       ],
       "resolution": "The rules govern: only projects started during the entry period are accepted.",
-      "status": "resolved"
+      "status": "resolved",
+      "readings": [
+        {
+          "doc": "overview",
+          "quote": "Your project can be new or extend something you already have.",
+          "set": {
+            "new_projects_only": false
+          }
+        },
+        {
+          "doc": "rules",
+          "quote": "Pre-existing projects will not be accepted.",
+          "set": {
+            "new_projects_only": true
+          }
+        }
+      ]
     }
   ],
   "updated_at": "2026-11-30T00:00:00Z"

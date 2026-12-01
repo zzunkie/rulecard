@@ -2,8 +2,10 @@
 // template (templates/site.js). The desk has no irreversible action, so it keeps the
 // runtime's own confirmation dialog.
 
+import { Desk } from "./desk.js";
+
 export class AssistantMount {
-  static GREETING = "Ask me about eligibility, deadlines or what to submit across these calls. Include the details that matter, such as your age, country or student status.";
+  static GREETING = "Ask me about eligibility, deadlines or what to submit across these calls. I use your situation from the form, and you can add facts the form does not ask, such as your teammates.";
 
   static async start() {
     const status = document.querySelector("#assistant-status");
@@ -45,6 +47,10 @@ export class AssistantMount {
   }
 
   static async consent(info) {
+    // A call added on the page is reached through a link slot, which the runtime names
+    // by the slot. The card shows the call's title instead.
+    const added = Desk.calls.find((c) => c.slot && c.slot === info.peerLabel);
+    if (added) info = { ...info, peerLabel: added.title };
     // defaultConsent() adds the card at once. Name the card and focus its title.
     const answer = AssistantMount.defaultConsent(info);
     AssistantMount.focusConsentCard();

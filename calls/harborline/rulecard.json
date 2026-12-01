@@ -102,7 +102,8 @@
         "doc": "rules",
         "quote": "Employees of the Harborline Foundation and members of their households may not enter."
       }
-    }
+    },
+    "age_on": "entry"
   },
   "submission": [
     {
@@ -231,7 +232,27 @@
         }
       ],
       "resolution": "Official Rules prevail: the deadline is February 1, 2027 at 5:00 PM Eastern Time.",
-      "status": "resolved"
+      "status": "resolved",
+      "readings": [
+        {
+          "doc": "overview",
+          "quote": "Deadline: Feb 1, 2027 @ 11:45pm EST",
+          "deadline": {
+            "id": "submission",
+            "at": "2027-02-01T23:45:00-05:00",
+            "tz": "America/New_York"
+          }
+        },
+        {
+          "doc": "rules",
+          "quote": "ends on February 1, 2027 at 5:00 PM Eastern Time",
+          "deadline": {
+            "id": "submission",
+            "at": "2027-02-01T17:00:00-05:00",
+            "tz": "America/New_York"
+          }
+        }
+      ]
     },
     {
       "item": "minimum age",
@@ -247,7 +268,80 @@
         }
       ],
       "resolution": "Official Rules prevail: the minimum age is 18 in every country, even where the age of majority is higher.",
-      "status": "resolved"
+      "status": "resolved",
+      "readings": [
+        {
+          "doc": "overview",
+          "quote": "Above legal age of majority in country of residence",
+          "set": {
+            "min_age": null
+          }
+        },
+        {
+          "doc": "rules",
+          "quote": "open to individuals who are at least 18 years old at the time of entry",
+          "set": {
+            "min_age": 18,
+            "age_on": "entry"
+          }
+        }
+      ]
+    },
+    {
+      "item": "where entrants may live",
+      "field": "eligibility",
+      "between": [
+        {
+          "doc": "overview",
+          "quote": "All countries/territories, excluding standard exceptions"
+        },
+        {
+          "doc": "rules",
+          "quote": "The Hackathon is not open to residents of Brazil, the Canadian province of Quebec, Russia, Crimea, Cuba, Iran, North Korea, or any other country or region subject to comprehensive United States sanctions."
+        }
+      ],
+      "resolution": "Official Rules prevail: entrants may live anywhere except Brazil, Quebec, Russia, Crimea, Cuba, Iran, North Korea and other countries or regions under comprehensive United States sanctions.",
+      "status": "resolved",
+      "readings": [
+        {
+          "doc": "overview",
+          "quote": "All countries/territories, excluding standard exceptions",
+          "set": {
+            "countries": {
+              "mode": "all",
+              "list": [],
+              "subregions_excluded": [],
+              "subregions_only": [],
+              "region_names": {}
+            }
+          }
+        },
+        {
+          "doc": "rules",
+          "quote": "The Hackathon is not open to residents of Brazil, the Canadian province of Quebec, Russia, Crimea, Cuba, Iran, North Korea, or any other country or region subject to comprehensive United States sanctions.",
+          "set": {
+            "countries": {
+              "mode": "all_except",
+              "list": [
+                "BR",
+                "RU",
+                "CU",
+                "IR",
+                "KP"
+              ],
+              "subregions_excluded": [
+                "CA-QC",
+                "UA-43"
+              ],
+              "also_excluded": "any other country or region subject to comprehensive United States sanctions",
+              "region_names": {
+                "CA-QC": "Quebec",
+                "UA-43": "Crimea"
+              }
+            }
+          }
+        }
+      ]
     },
     {
       "item": "video narration",
@@ -263,7 +357,25 @@
         }
       ],
       "resolution": "Official Rules prevail: narration by the entrant is recommended, not required.",
-      "status": "resolved"
+      "status": "resolved",
+      "readings": [
+        {
+          "doc": "overview",
+          "quote": "The video must include the entrant explaining the project (not AI generated).",
+          "item": {
+            "id": "video_narration",
+            "level": "must"
+          }
+        },
+        {
+          "doc": "rules",
+          "quote": "The video should include the entrant explaining the project.",
+          "item": {
+            "id": "video_narration",
+            "level": "should"
+          }
+        }
+      ]
     }
   ],
   "updated_at": "2026-11-30T00:00:00Z"

@@ -217,29 +217,56 @@ export const Builder = {
     const quote = (s) => (s?.quote ? el("blockquote", {}, el("p", { text: `“${s.quote}”` }), el("cite", { text: docTitle(s.doc) })) : null);
     const e = card.eligibility;
     const lines = [];
-    if (e.min_age != null || e.max_age != null) lines.push(["Age", e.max_age != null ? `${e.min_age ?? 0} to ${e.max_age}` : `${e.min_age} or older`, e.sources.age]);
+    // Rules an open difference touches are shown per document, not as settled values.
+    const open = card.conflicts.filter((x) => x.status === "open");
+    const covered = new Set(open.filter((x) => x.field === "eligibility").flatMap((x) => (x.readings || []).flatMap((r) => Object.keys(r.set || {}))));
+    const ageWhen = (on) => (on === "entry" ? " when entering" : on === "deadline" ? " on the closing date" : "");
+    const ageText = (x) => (x.max_age != null ? `${x.min_age ?? 0} to ${x.max_age}` : x.min_age != null ? `${x.min_age} or older` : "no age limit") + (x.min_age != null || x.max_age != null ? ageWhen(x.age_on) : "");
+    const placeText = (x) => (x.mode === "all" ? "any country"
+      : x.mode === "only" ? `only ${(x.subregions_only?.length ? x.subregions_only.map((code) => x.region_names?.[code] || code) : (x.list || []).map(countryName)).join(", ")}`
+      : `every country except ${[...(x.list || []).map(countryName), ...(x.subregions_excluded || []).map((code) => x.region_names?.[code] || code)].join(", ")}`);
+    const describeSet = (x) => [
+      ("min_age" in x || "max_age" in x) ? ageText(x) : null,
+      "students" in x ? (x.students ? x.students.levels.map((l) => STUDENT_WORDS[l] || l).join(" or ") : "students and non-students") : null,
+      x.countries ? placeText(x.countries) : null,
+      x.team_size ? (x.team_size.max != null ? `teams of ${x.team_size.min} to ${x.team_size.max}` : "any team size") : null,
+      "new_projects_only" in x ? (x.new_projects_only ? "new projects only" : "new or existing projects") : null,
+    ].filter(Boolean).join(", ");
+    const ageOpen = covered.has("min_age") || covered.has("max_age") || covered.has("age_on");
+    if ((e.min_age != null || e.max_age != null) && !ageOpen) lines.push(["Age", ageText(e), e.sources.age]);
     if (e.guardian_consent_under != null) lines.push(["Consent", `Under ${e.guardian_consent_under} needs a parent or guardian's consent`, e.sources.guardian]);
     const c = e.countries;
     const regionNames = (codes) => codes.map((code) => c.region_names?.[code] || code);
-    if (c.mode === "all_except") lines.push(["Where", `Every country except ${[...c.list.map(countryName), ...regionNames(c.subregions_excluded)].join(", ")}`, e.sources.countries]);
+    if (covered.has("countries")) { /* shown under Not decided */ }
+    else if (c.mode === "all_except") lines.push(["Where", `Every country except ${[...c.list.map(countryName), ...regionNames(c.subregions_excluded)].join(", ")}`, e.sources.countries]);
     else if (c.mode === "only") lines.push(["Where", `Only ${c.subregions_only.length ? regionNames(c.subregions_only).join(", ") : c.list.map(countryName).join(", ")}`, e.sources.countries]);
     else lines.push(["Where", "Any country", e.sources.countries]);
-    if (e.students) lines.push(["Students", e.students.levels.map((l) => STUDENT_WORDS[l] || l).join(", "), e.sources.students]);
-    lines.push(["Team", e.team_size.max != null ? `${e.team_size.min} to ${e.team_size.max} people` : `${e.team_size.min} or more people`, e.sources.team_size]);
-    if (e.new_projects_only) lines.push(["Projects", "New projects only", e.sources.new_projects]);
+    if (e.students && !covered.has("students")) lines.push(["Students", e.students.levels.map((l) => STUDENT_WORDS[l] || l).join(", "), e.sources.students]);
+    if (!covered.has("team_size")) lines.push(["Team", e.team_size.max != null ? `${e.team_size.min} to ${e.team_size.max} people` : `${e.team_size.min} or more people`, e.sources.team_size]);
+    if (e.new_projects_only && !covered.has("new_projects_only")) lines.push(["Projects", "New projects only", e.sources.new_projects]);
     if (e.excluded_groups.length) lines.push(["Not open to", e.excluded_groups.join("; "), e.sources.excluded_groups]);
-    for (const c of card.conflicts.filter((x) => x.status === "open" && x.field === "eligibility")) {
-      lines.push(["Not decided", `${c.item.charAt(0).toUpperCase() + c.item.slice(1)}. Applicants see each document's answer and are told to ask you.`, null]);
+    for (const c of open.filter((x) => x.field === "eligibility")) {
+      const readings = (c.readings || []).map((r) => `${docTitle(r.doc)}: ${describeSet(r.set) || "no rule"}`).join("; ");
+      lines.push(["Not decided", `${c.item.charAt(0).toUpperCase() + c.item.slice(1)}. ${readings ? `${readings}. ` : ""}Applicants see each document's answer and are told to ask you.`, null]);
     }
+    const openFor = (field, test) => open.find((x) => x.field === field && (x.readings || []).some(test));
 
     const fmt = (at, tz) => new Intl.DateTimeFormat("en-US", { timeZone: tz, year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(new Date(at));
     const box = document.querySelector("#values");
     box.replaceChildren(
       el("h3", { text: "What applicants will see" }),
       el("div", { class: "values-grid" },
-        el("div", {}, el("h4", { text: "Dates" }), el("ul", {}, card.deadlines.map((d) => el("li", {}, el("strong", { text: `${d.label}: ` }), el("span", { text: `${fmt(d.at, d.tz)} (${d.tz})` }), quote(d.source))))),
+        el("div", {}, el("h4", { text: "Dates" }), el("ul", {}, card.deadlines.map((d) => {
+          const undecided = openFor("deadlines", (r) => r.deadline?.id === d.id);
+          if (undecided) return el("li", {}, el("strong", { text: `${d.label}: ` }), el("span", { text: `Not decided. ${undecided.readings.map((r) => `${docTitle(r.doc)}: ${fmt(r.deadline.at, r.deadline.tz)}`).join("; ")}.` }));
+          return el("li", {}, el("strong", { text: `${d.label}: ` }), el("span", { text: `${fmt(d.at, d.tz)} (${d.tz})` }), quote(d.source));
+        }))),
         el("div", {}, el("h4", { text: "Who can enter" }), el("ul", {}, lines.map(([label, value, source]) => el("li", {}, el("strong", { text: `${label}: ` }), el("span", { text: value }), quote(source))))),
-        el("div", {}, el("h4", { text: "What to submit" }), el("ul", {}, card.submission.map((s) => el("li", {}, el("strong", { text: `${LEVEL_WORDS[s.level]}: ` }), el("span", { text: s.label }), quote(s.sources[0]))))),
+        el("div", {}, el("h4", { text: "What to submit" }), el("ul", {}, card.submission.map((s) => {
+          const undecided = openFor("submission", (r) => r.item?.id === s.id);
+          if (undecided) return el("li", {}, el("strong", { text: "Not decided: " }), el("span", { text: `${s.label}. ${undecided.readings.map((r) => `${docTitle(r.doc)}: ${LEVEL_WORDS[r.item.level].toLowerCase()}`).join("; ")}.` }));
+          return el("li", {}, el("strong", { text: `${LEVEL_WORDS[s.level]}: ` }), el("span", { text: s.label }), quote(s.sources[0]));
+        }))),
         Builder.renderSamples(card),
       ),
     );
@@ -260,7 +287,7 @@ export const Builder = {
     const name = `${card.call.slug}_rulecard`;
     const docs = Object.fromEntries(Builder.draftDocs.map((d) => [d.id, d.text]));
     const problems = checkCard(card, docs);
-    document.querySelector("#publish-files").replaceChildren(...["agent-manifest.json", `${name}.network.json`, "links.json", "rulecard.json", ...card.documents.map((d) => d.file)].map((f) => el("li", {}, el("code", { text: f }))));
+    document.querySelector("#publish-files").replaceChildren(...["agent-manifest.json", `${name}.network.json`, "links.json", "rulecard.json", ...card.documents.map((d) => d.file), "vercel.json", "_headers"].map((f) => el("li", {}, el("code", { text: f }))));
     document.querySelector("#publish-address").textContent = `https://organizer.example/call/${name}`;
     const status = document.querySelector("#publish-status");
     status.textContent = problems.length ? `Fix before publishing: ${problems.join("; ")}` : "";
@@ -278,6 +305,9 @@ export const Builder = {
       { name: "links.json", text: json(bundle.links) },
       { name: "rulecard.json", text: json(card) },
       ...card.documents.map((d) => ({ name: d.file, text: docs[d.id].trim() + "\n" })),
+      // Static hosts read these and send the CORS header other sites need.
+      { name: "vercel.json", text: json({ headers: [{ source: "/(.*)", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] }] }) },
+      { name: "_headers", text: "/*\n  Access-Control-Allow-Origin: *\n" },
     ];
     const blob = new Blob([makeZip(files.map((f) => ({ name: `${card.call.slug}/${f.name}`, text: f.text })))], { type: "application/zip" });
     const link = el("a", { href: URL.createObjectURL(blob), download: `${card.call.slug}-rulecard.zip` });
