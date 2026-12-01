@@ -48,10 +48,10 @@ async function fetchJson(url) {
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
     const response = await fetch(url, { signal: controller.signal, cache: "no-store" });
-    if (!response.ok) throw new Error(`${new URL(url).host} answered ${response.status} for ${new URL(url).pathname}`);
+    if (!response.ok) throw new Error(`${new URL(url).host} responded with HTTP ${response.status} for ${new URL(url).pathname}.`);
     return await response.json();
   } catch (error) {
-    if (error.name === "AbortError") throw new Error(`${new URL(url).host} did not answer within ${FETCH_TIMEOUT_MS / 1000} seconds`);
+    if (error.name === "AbortError") throw new Error(`${new URL(url).host} did not respond within ${FETCH_TIMEOUT_MS / 1000} seconds.`);
     if (error instanceof TypeError) throw new Error(`Could not read ${new URL(url).host}. The site may be down or may block other sites (CORS).`);
     throw error;
   } finally {
@@ -234,7 +234,7 @@ export const Desk = {
     form.subregion.replaceChildren(
       el("option", { value: "", text: "Choose…" }),
       ...[...regions].map(([code, name]) => el("option", { value: code, text: capital(name) })),
-      el("option", { value: `${country}-other`, text: "Somewhere else" }),
+      el("option", { value: `${country}-other`, text: "Another state or region" }),
     );
     form.subregion.value = Desk.profile.subregion?.startsWith(`${country}-`) ? Desk.profile.subregion : "";
     field.hidden = false;
@@ -323,10 +323,10 @@ export const Desk = {
       el("td", { "data-label": "Can you enter?" },
         el("span", { class: `verdict ${result.verdict}`, text: VERDICT_WORDS[result.verdict] }),
         reason ? el("span", { class: "why", text: reason }) : null),
-      openDeadline ? el("td", { "data-label": "Deadline in your time" },
+      openDeadline ? el("td", { "data-label": "Deadline (your time zone)" },
         el("span", { class: "warn", text: "Not decided" }),
         ...openDeadline.readings.map((r) => el("span", { class: "sub", text: `${docTitle(r.doc)}: ${Desk.formatDate(r.deadline.at, zone)} ${Desk.formatTime(r.deadline.at, zone)}` }))) :
-      el("td", { "data-label": "Deadline in your time" },
+      el("td", { "data-label": "Deadline (your time zone)" },
         due ? el("span", { class: "when", text: Desk.formatDate(deadline.at, zone) }) : el("span", { text: "Not stated" }),
         due ? el("span", { text: Desk.formatTime(deadline.at, zone) }) : null,
         due ? el("span", { class: "sub", text: due.passed ? "Closed" : `${due.days_left} days left` }) : null),
@@ -387,7 +387,7 @@ export const Desk = {
     if (result.readings.length && result.checks.some((c) => c.id === "documents_disagree")) {
       eligibility.append(el("p", { class: "warn", text: result.checks[0].text }));
       eligibility.append(el("ul", { class: "readings" }, result.readings.map((r) => el("li", {},
-        el("span", { class: `verdict ${r.verdict}`, text: `${docTitle(r.from[0].doc)}: ${VERDICT_WORDS[r.verdict]}${r.verdict === "eligible" && r.conditions.length ? `, if ${r.conditions.join(" and ")}` : ""}` }),
+        el("span", { class: `verdict ${r.verdict}`, text: `${docTitle(r.from[0].doc)}: ${VERDICT_WORDS[r.verdict]}${r.verdict === "eligible" && r.conditions.length ? `, with ${r.conditions.join(" and ")}` : ""}` }),
         quote(r.from[0])))));
     } else {
       eligibility.append(el("ul", { class: "checks" }, result.checks.map((c) => el("li", { class: `ok-${c.ok}` },

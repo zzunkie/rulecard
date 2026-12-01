@@ -5,7 +5,7 @@
 import { Desk } from "./desk.js";
 
 export class AssistantMount {
-  static GREETING = "Ask me about eligibility, deadlines or what to submit across these calls. I use your situation from the form, and you can add facts the form does not ask, such as your teammates.";
+  static GREETING = "Ask me about eligibility, deadlines or what to submit across these calls. I read your situation from the form, and you can add details it does not cover, such as your teammates' ages or where they live.";
 
   static async start() {
     const status = document.querySelector("#assistant-status");

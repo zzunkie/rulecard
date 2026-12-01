@@ -15,7 +15,7 @@
   <body>
     <header class="top">
       <h1>Rulecard Builder</h1>
-      <p class="lede">For organizers of hackathons, grants and challenges. Paste the call's documents, and the assistant drafts its Rulecard and lists where the documents disagree, with a quote from each. You decide which text applies, then publish the files next to your call page.</p>
+      <p class="lede">For organizers of hackathons, grants and challenges. Paste your call's documents and the assistant drafts a Rulecard, listing each point where they disagree with a quote from each. Choose which text applies, then download the files to host next to your call page.</p>
     </header>
 
     <main class="steps">
@@ -25,7 +25,7 @@
         <div id="docs"></div>
         <p><button type="button" id="add-doc" class="secondary">Add a document</button></p>
         <div class="examples">
-          <p>Or load a fictional example, with its documents only or with the draft the assistant saved for it. The saved draft lets you try the review without an AI key.</p>
+          <p>Or load a fictional example, with its documents only or with the draft the assistant saved for it. The saved draft needs no AI key.</p>
           <ul id="examples"></ul>
         </div>
       </section>
@@ -33,6 +33,7 @@
       <section aria-labelledby="draft-heading">
         <h2 id="draft-heading">The assistant's draft</h2>
         <p><button type="button" id="ask-draft">Ask the assistant to draft the Rulecard</button></p>
+        <p class="note">Drafting uses the AI provider set in the Assistant section below. Without one, load an example with its saved draft above.</p>
         <p id="draft-status" class="note" role="status"></p>
         <p id="stale" class="warn" hidden>Your documents changed after the draft. Ask the assistant to draft again before you publish.</p>
       </section>
@@ -55,9 +56,9 @@
         </div>
         <p><button type="button" id="download">Download the Rulecard files</button></p>
         <p id="publish-status" class="warn" role="status"></p>
-        <p class="note">Put these files in the folder of your call page:</p>
+        <p class="note">Unzip the download and put the files it contains in the same folder as your call page:</p>
         <ul id="publish-files" class="files"></ul>
-        <p class="note">Other sites' agents read these files from the browser, so they are served with <code>Access-Control-Allow-Origin: *</code>. The download includes <code>vercel.json</code> and <code>_headers</code>, which set it on Vercel, Netlify and Cloudflare Pages. If your call page is at <code>https://organizer.example/call/</code>, your Rulecard address is <code id="publish-address"></code>.</p>
+        <p class="note">Other sites' agents fetch these files from the browser, so your host must send <code>Access-Control-Allow-Origin: *</code>. The zip includes <code>vercel.json</code> and <code>_headers</code>, which set that header on Vercel, Netlify and Cloudflare Pages. If your call page is at <code>https://organizer.example/call/</code>, your Rulecard URL is <code id="publish-address"></code>.</p>
       </section>
 
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">

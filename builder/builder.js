@@ -93,11 +93,11 @@ export const Builder = {
         Builder.renderDocs();
         document.querySelector("#slug").value = slug;
       };
-      const button = el("button", { type: "button", class: "link", text: "documents only" });
+      const button = el("button", { type: "button", class: "link", text: "Load documents" });
       button.addEventListener("click", load);
       const title = el("span", { class: "example-title", text: `${example.title}: ` });
       if (!example.recorded) return el("li", {}, title, button);
-      const saved = el("button", { type: "button", class: "link", text: "with the saved draft" });
+      const saved = el("button", { type: "button", class: "link", text: "Load documents and saved draft" });
       saved.addEventListener("click", () => { load(); Builder.loadRecorded(example.recorded); });
       return el("li", {}, title, button, el("span", { class: "or", text: " or " }), saved);
     }));
@@ -234,7 +234,7 @@ export const Builder = {
     ].filter(Boolean).join(", ");
     const ageOpen = covered.has("min_age") || covered.has("max_age") || covered.has("age_on");
     if ((e.min_age != null || e.max_age != null) && !ageOpen) lines.push(["Age", ageText(e), e.sources.age]);
-    if (e.guardian_consent_under != null) lines.push(["Consent", `Under ${e.guardian_consent_under} needs a parent or guardian's consent`, e.sources.guardian]);
+    if (e.guardian_consent_under != null) lines.push(["Consent", `Entrants under ${e.guardian_consent_under} need a parent or guardian's consent`, e.sources.guardian]);
     const c = e.countries;
     const regionNames = (codes) => codes.map((code) => c.region_names?.[code] || code);
     if (covered.has("countries")) { /* shown under Not decided */ }
