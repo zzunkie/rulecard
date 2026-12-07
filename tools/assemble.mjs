@@ -22,6 +22,15 @@ const out = join(root, "dist", env);
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
+// Our own sites run on the environment's model router without a visitor key (spec
+// section 4, "Default inference"; router/). A Rulecard downloaded from the builder keeps
+// the default router, and so do the lab's fixtures.
+const DEFAULT_ROUTER = { base_url: "https://api.otari.ai/api/v1", mock: false, byok_router: "https://api.otari.ai/api/v1" };
+const withRouter = (manifest) => (config.router
+  ? { ...manifest, llm_router: { base_url: config.router, mock: false, publisher_funded: true, byok_router: DEFAULT_ROUTER.byok_router } }
+  : manifest);
+const writeManifest = (file, manifest) => writeFileSync(file, JSON.stringify(withRouter(manifest), null, 2) + "\n");
+
 const run = (script, args) => execFileSync(process.execPath, [join(root, script), ...args], { stdio: "inherit" });
 const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -104,7 +113,7 @@ ${docs}
       </aside>
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
         <h2 id="assistant-heading">Ask the ${escapeHtml(card.call.title)} rules desk</h2>
-        <p class="assistant-note">Your messages go to the LLM provider you choose in the settings below.</p>
+        <p class="assistant-note">Your messages go to Claude Haiku 5.5 through this site, or to the AI provider you choose in the settings below.</p>
         <p id="assistant-status" role="status">Loading the assistant…</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
@@ -136,6 +145,7 @@ for (const [slug, base] of Object.entries(config.calls)) {
   cpSync(join(root, "callsite", "page.css"), join(dest, "page.css"));
   cpSync(join(root, "templates", "assistant.css"), join(dest, "assistant.css"));
   writeFileSync(join(dest, "index.html"), officialPage(card, networkUrl, network));
+  writeManifest(join(dest, "agent-manifest.json"), JSON.parse(readFileSync(join(dest, "agent-manifest.json"), "utf8")));
   // Run the starter repository's build check on the Rulecard too. The network JSON is
   // valid HOCON, and the script also writes the discovery files next to the manifest.
   writeFileSync(join(dest, `${network}.hocon`), readFileSync(join(dest, `${network}.network.json`), "utf8"));
@@ -152,7 +162,7 @@ cpSync(join(root, "runtime"), join(desk, "runtime"), { recursive: true });
 cpSync(join(root, "templates", "assistant.css"), join(desk, "assistant.css"));
 writeFileSync(join(desk, "calls.json"), JSON.stringify(deskCalls, null, 2) + "\n");
 writeFileSync(join(desk, `${DESK_NETWORK}.hocon`), deskHocon(deskCalls));
-writeFileSync(join(desk, "agent-manifest.json"), JSON.stringify(deskManifest(deskCalls), null, 2) + "\n");
+writeManifest(join(desk, "agent-manifest.json"), deskManifest(deskCalls));
 writeFileSync(join(desk, "links.json"), JSON.stringify({ version: 1, networks: { [DESK_NETWORK]: {} } }, null, 2) + "\n");
 run("scripts/build_network.mjs", [join(desk, `${DESK_NETWORK}.hocon`), "--manifest", join(desk, "agent-manifest.json"), "--runtime", join(desk, "runtime")]);
 if (!existsSync(join(desk, `${DESK_NETWORK}.network.json`))) {
@@ -181,7 +191,7 @@ for (const slug of Object.keys(config.calls)) {
 }
 writeFileSync(join(builder, "examples.json"), JSON.stringify(examples, null, 2) + "\n");
 writeFileSync(join(builder, `${BUILDER_NETWORK}.hocon`), builderHocon());
-writeFileSync(join(builder, "agent-manifest.json"), JSON.stringify(builderManifest(), null, 2) + "\n");
+writeManifest(join(builder, "agent-manifest.json"), builderManifest());
 writeFileSync(join(builder, "links.json"), JSON.stringify({ version: 1, networks: { [BUILDER_NETWORK]: {} } }, null, 2) + "\n");
 run("scripts/build_network.mjs", [join(builder, `${BUILDER_NETWORK}.hocon`), "--manifest", join(builder, "agent-manifest.json"), "--runtime", join(builder, "runtime")]);
 
@@ -198,6 +208,7 @@ if (config.lab && config.fixtures) {
     const network = JSON.parse(readFileSync(join(src, `${slug}_rulecard.network.json`), "utf8"));
     writeJson(join(dest, `${name}.network.json`), editNetwork(network));
     manifest.brand = brand;
+    manifest.llm_router = DEFAULT_ROUTER;
     manifest.networks[0].name = name;
     manifest.networks[0].hocon = `./${name}.network.json`;
     writeJson(join(dest, "agent-manifest.json"), edit(manifest));
@@ -260,7 +271,7 @@ if (config.lab && config.fixtures) {
     { url: deniedUrl, title: "Denied Call" },
   ];
   writeFileSync(join(lab, `${LAB_NETWORK}.hocon`), labHocon(labTools));
-  writeJson(join(lab, "agent-manifest.json"), labManifest(new URL(fx.denied).origin));
+  writeManifest(join(lab, "agent-manifest.json"), labManifest(new URL(fx.denied).origin));
   writeJson(join(lab, "links.json"), { version: 1, networks: { [LAB_NETWORK]: {} } });
   run("scripts/build_network.mjs", [join(lab, `${LAB_NETWORK}.hocon`), "--manifest", join(lab, "agent-manifest.json"), "--runtime", join(lab, "runtime")]);
 }

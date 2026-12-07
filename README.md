@@ -23,9 +23,9 @@ node tools/assemble.mjs local     # builds dist/local from sites.json
 tools/serve-local.sh              # serves each site on its own port
 ```
 
-Then open the desk at http://127.0.0.1:8100/, the builder at http://127.0.0.1:8105/ and the lab at http://127.0.0.1:8106/. The example calls are on ports 8101 to 8104 and the lab fixtures on 8107 to 8112. The desk's table works without an AI key. To use the assistants, open "AI model settings" and connect Otari or a free OpenRouter account, or paste a key from any provider the runtime supports. Without a key you can still load each example in the builder with the draft the assistant saved for it (`builder/recorded/`), read an answer the desk's assistant gave on the live sites, and see the result of each lab check.
+Then open the desk at http://127.0.0.1:8100/, the builder at http://127.0.0.1:8105/ and the lab at http://127.0.0.1:8106/. The example calls are on ports 8101 to 8104 and the lab fixtures on 8107 to 8112. The sites' assistants run on Claude Haiku 5.5 through Rulecard's model router (`router/`), which each site's manifest declares as a publisher-funded default router (spec section 4, "Default inference"), so visitors need no AI key. To run it locally, start `node tools/serve-router.mjs` (port 8113) with `ANTHROPIC_API_KEY` set. Without the router, the desk's table, each example's saved draft in the builder (`builder/recorded/`), the recorded desk answer and the recorded lab results still work, and "AI model settings" connects Otari or a free OpenRouter account or takes a key from any provider the runtime supports.
 
-To deploy your own copy, add an environment to `sites.json`, then run `node tools/assemble.mjs <env>` and `node tools/deploy.mjs <env>` (Vercel, one project per site).
+To deploy your own copy, add an environment to `sites.json`, then run `node tools/assemble.mjs <env>` and `node tools/deploy.mjs <env>` (Vercel, one project per site). The router deploys from `router/` as its own Vercel project with `ANTHROPIC_API_KEY` set; put its address in the environment's `router` and its sites' origins in `router/lib/router.js`. Leave `router` out to keep the default router, which needs a visitor key.
 
 ## How it is built
 
@@ -33,6 +33,7 @@ To deploy your own copy, add an environment to `sites.json`, then run `node tool
 - `lib/time.js` converts deadlines into the visitor's time zone and checks that each stated offset matches its zone.
 - `lib/draft.js` defines the draft the builder's assistant saves and checks its quotes, time zones and country codes.
 - `lib/rulecard-build.js` builds a Rulecard's agent network and manifest, and refuses a card whose quotes are not in its documents. `tools/assemble.mjs` runs the starter repository's `build_network.mjs` on every site, the Rulecards included.
+- `router/` is the model router. It takes the runtime's OpenAI-style chat completions from Rulecard's own sites, calls Claude Haiku 5.5 through the Anthropic SDK and streams the answer back in the same format, passing the model's thinking back with tool results. It answers only the listed origins, limits requests per visitor and runs under a monthly spending limit. A Rulecard downloaded from the builder keeps the default router.
 - `runtime/`, `scripts/` and `templates/` are copied unchanged from the spec's starter repository (see `UPSTREAM.md`).
 
 ## License

@@ -18,9 +18,9 @@ export class AssistantMount {
       AssistantMount.engine = booted.engine;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
-      // Without a key the chat cannot answer yet. This is the same test as the
-      // runtime's "API key required" badge in runtime/ui.js.
-      const needsKey = !booted.engine.mockLLM
+      // Without a key, and without this site's own router, the chat cannot answer yet.
+      // This is the same test as the runtime's "API key required" badge in runtime/ui.js.
+      const needsKey = !booted.engine.mockLLM && !booted.engine.publisherFundedLLM
         && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
       status.textContent = needsKey
         ? "Connect an AI provider or paste an API key in AI model settings below. The examples with a saved draft work without one."

@@ -2,6 +2,7 @@
   "local": {
     "desk": "http://127.0.0.1:8100/",
     "builder": "http://127.0.0.1:8105/",
+    "router": "http://127.0.0.1:8113/api/v1",
     "calls": {
       "harborline": "http://127.0.0.1:8101/",
       "northfield": "http://127.0.0.1:8102/",
@@ -21,6 +22,7 @@
   "prod": {
     "desk": "https://rulecard-desk.vercel.app/",
     "builder": "https://rulecard-builder.vercel.app/",
+    "router": "https://rulecard-llm.vercel.app/api/v1",
     "lab": "https://rulecard-lab.vercel.app/",
     "calls": {
       "harborline": "https://rulecard-harborline.vercel.app/",
