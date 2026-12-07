@@ -221,6 +221,31 @@ if (config.lab && config.fixtures) {
     writeJson(join(dest, "agent-manifest.json"), bundle.manifest);
     writeJson(join(dest, "links.json"), bundle.links);
   }
+  // A short page at each fixture's root says what the origin is for.
+  const loopText = "one of three networks that call each other in a cycle: Loop A asks Loop B, Loop B asks Loop C, and Loop C asks Loop A.";
+  const fixturePages = {
+    broken_rulecard: "an invalid agent network: its front agent names an officer the network does not define.",
+    mirror_rulecard: "a copy of Lantern's Rulecard under another name. Interop Lab asks it as a fifth Rulecard, one more than the runtime's limit of four cross-site calls per question.",
+    denied_rulecard: "a copy of Riverton's Rulecard on an origin that Interop Lab's peer policy does not allow.",
+    loop_a: loopText, loop_b: loopText, loop_c: loopText,
+  };
+  for (const [name, text] of Object.entries(fixturePages)) {
+    writeFileSync(join(out, "fixtures", name, "index.html"), `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${name} · Interop Lab fixture</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:40rem;margin:3rem auto;padding:0 1rem;color:#1a1a1a;background:#fff}</style>
+</head>
+<body>
+<h1>${name}</h1>
+<p>This origin is a test fixture for <a href="${config.lab}">Interop Lab</a>. It publishes ${text}</p>
+<p>Files: <a href="agent-manifest.json">agent-manifest.json</a>, <a href="${name}.network.json">${name}.network.json</a>, <a href="links.json">links.json</a></p>
+</body>
+</html>
+`);
+  }
   const lab = join(out, "lab");
   mkdirSync(lab, { recursive: true });
   for (const file of ["index.html", "lab.js", "lab.css", "site.js"]) cpSync(join(root, "lab", file), join(lab, file));

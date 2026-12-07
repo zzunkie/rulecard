@@ -166,6 +166,12 @@ export const Desk = {
     Desk.calls.push(call);
     status.textContent = `Reading ${new URL(url).host}…`;
     await Desk.readAll([call]);
+    if (call.status === "ready" && Desk.calls.some((c) => c !== call && c.url === call.url)) {
+      Desk.calls = Desk.calls.filter((c) => c !== call);
+      Desk.render();
+      status.textContent = "That call is already in the table.";
+      return;
+    }
     if (call.status === "ready") {
       store.set(ADDED_KEY, [...store.get(ADDED_KEY, []), call.url]);
       const slots = store.get(SLOT_KEY, {});
