@@ -113,7 +113,7 @@ ${docs}
       </aside>
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
         <h2 id="assistant-heading">Ask the ${escapeHtml(card.call.title)} rules desk</h2>
-        <p class="assistant-note">Your messages go to Claude Haiku 5.5 through this site, or to the AI provider you choose in the settings below.</p>
+        <p class="assistant-note">The assistant uses Claude Haiku 5.5 by default with no API key needed, or the model you choose in AI model settings below.</p>
         <p id="assistant-status" role="status">Loading the assistant…</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
