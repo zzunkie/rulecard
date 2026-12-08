@@ -76,7 +76,7 @@
         "unofficial": {
           "publisher": "an Open Agentic Web Challenge entrant (zzunkie)",
           "kicker": "Unofficial Rulecard · Made from public Devpost pages",
-          "note": "Unofficial Rulecard made from the public Devpost pages by an Open Agentic Web Challenge entrant, not published or reviewed by Teens in AI. The Devpost pages do not say which text governs when they differ, so each difference stays open.",
+          "note": "Built from public Devpost pages by an Open Agentic Web Challenge entrant (zzunkie); not published or reviewed by Teens in AI. Neither page states which text governs, so differences remain open.",
           "read_at": "2026-12-08",
           "sources": [
             {
@@ -260,8 +260,8 @@
         {
           "id": "demo_link",
           "level": "must",
-          "label": "Working demo link",
-          "detail": "listed among the required materials in the Rules; the overview's submission list does not include it",
+          "label": "Working demo link (listed in the Rules only)",
+          "detail": "open difference: the Rules list it among the required materials; the Overview's submission list does not",
           "sources": [
             {
               "doc": "rules",

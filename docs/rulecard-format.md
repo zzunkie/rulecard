@@ -9,7 +9,7 @@ Every value that comes from a document carries a `source` with the document id a
 | Field | Meaning |
 |---|---|
 | `schema` | `"rulecard/0"` |
-| `call` | `slug`, `title`, `organizer`, `kind` (such as `hackathon` or `grant`), `official_page`, `sample_queries`, and optional `unofficial` for a card not published by the organizer (see below) |
+| `call` | `slug`, `title`, `organizer`, `kind` (such as `hackathon` or `grant`), `official_page`, `sample_queries`, optional `article` (`""` for a title that takes no "the"), and optional `unofficial` for a card not published by the organizer (see below) |
 | `documents` | The call's documents: `id`, `title`, `file` (relative path) and optional `rank` (higher is shown first on the call page) |
 | `precedence` | Which document governs when documents differ: `stated_in` (the document that says so), `quote`, and `chosen_by_organizer` (true when no document says it and the organizer chose). `null` when nothing governs |
 | `deadlines` | `id`, `label`, `at` (ISO 8601 with the UTC offset), `tz` (IANA time zone) and `source` |
@@ -47,7 +47,7 @@ Each conflict lists the documents that disagree on one rule:
 
 ## Unofficial cards
 
-Anyone can make a Rulecard for a call from its public documents, as `calls/agenticweb/`, `calls/hackout/` and `calls/teensinai/` do for three Devpost hackathons. `call.unofficial` holds `publisher`, `note`, `read_at`, an optional `kicker` (the line above the title on the call page) and `sources` (each with `doc`, `title`, `url` and optional `part`). The call page states who made it and links to each source, and the agents state that the organizer did not publish the card. Conflicts are marked `resolved` only when a precedence clause in the documents settles them; otherwise they remain `open`.
+Anyone can make a Rulecard for a call from its public documents, as `calls/agenticweb/`, `calls/hackout/` and `calls/teensinai/` do for three Devpost hackathons. `call.unofficial` holds `publisher`, `note`, `read_at`, an optional `kicker` (the line above the title on the call page), an optional `differences` (how the page says differences are handled, such as by a precedence clause) and `sources` (each with `doc`, `title`, `url` and optional `part`). Both the call page and its agents state who built the card and that the organizer did not publish or review it, and the page links to each source. Conflicts are marked `resolved` only when a precedence clause in the documents settles them; otherwise they remain `open`.
 
 ## Published files
 

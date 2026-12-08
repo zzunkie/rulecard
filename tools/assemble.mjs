@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { deskHocon, deskManifest, NETWORK as DESK_NETWORK } from "../desk/network.mjs";
 import { builderHocon, builderManifest, NETWORK as BUILDER_NETWORK } from "../builder/network.mjs";
 import { labHocon, labManifest, loopBundle, NETWORK as LAB_NETWORK } from "../lab/network.mjs";
+import { callName } from "../lib/rulecard-build.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const env = process.argv[2];
@@ -89,7 +90,7 @@ function officialPage(card, networkUrl, network, recorded) {
   // An unofficial Rulecard's page exists to be asked, so its assistant comes before the copied documents.
   const assistantSection = `      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
         <h2 id="assistant-heading">Ask the ${unofficial ? "unofficial " : ""}${escapeHtml(card.call.title)} rules desk</h2>
-        <p class="assistant-note">The assistant runs on your own key or your Otari or OpenRouter account, set in AI model settings below. Without one, it answers on Claude Haiku 5.5 through a limited free allowance from this project.</p>
+        <p class="assistant-note">Set your own API key or connect Otari or OpenRouter in AI model settings below; otherwise the assistant uses Claude Haiku 5.5 on a limited free allowance.</p>
 ${recorded || ""}
         <p id="assistant-status" role="status">Loading the assistant…</p>
         <div id="agent-app">
@@ -107,7 +108,7 @@ ${recorded || ""}
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>${escapeHtml(card.call.title)}</title>
-    <meta name="description" content="${escapeHtml(unofficial ? `An unofficial Rulecard for the ${card.call.title}, made from its public Devpost pages.` : `${card.call.title}, a fictional example call published with a Rulecard.`)}">
+    <meta name="description" content="${escapeHtml(unofficial ? `An unofficial Rulecard for ${callName(card)}, made from its public Devpost pages.` : `${card.call.title}, a fictional example call published with a Rulecard.`)}">
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="page.css">
     <link rel="stylesheet" href="assistant.css">
@@ -128,7 +129,7 @@ ${docs}
       </div>
       <aside class="rulecard-files" aria-labelledby="rulecard-heading">
         <h2 id="rulecard-heading">Rulecard</h2>
-        <p>${unofficial ? "This page publishes the call's rules as data and an agent that answers from the documents quoted here, applying section 11 of the Official Rules where the documents differ. Other sites' networks can link to it at" : "This call publishes its rules as data and an agent that answers from the official text. Other sites' agents can call it at"} <code>${escapeHtml(networkUrl)}</code>.</p>
+        <p>${unofficial ? `This page publishes the call's rules as JSON data and a four-agent network that answers from the documents quoted here, ${escapeHtml(unofficial.differences || "leaving differences open where no document states which text governs")}. Other sites' networks can link to it at` : "This call publishes its rules as data and an agent that answers from the official text. Other sites' agents can call it at"} <code>${escapeHtml(networkUrl)}</code>.</p>
         <ul>
           <li><a href="agent-manifest.json">agent-manifest.json</a></li>
           <li><a href="${escapeHtml(network)}.network.json">${escapeHtml(network)}.network.json</a></li>

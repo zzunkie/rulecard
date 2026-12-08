@@ -14,7 +14,7 @@
   <body>
     <header class="top">
       <h1>Rulecard Desk</h1>
-      <p class="lede">Compare hackathons, grants and challenges in one table, with eligibility, deadlines in your time zone and submission rules quoted from each call's Rulecard. Organizers make a Rulecard with <a href="{builder_url}">Rulecard Builder</a>.</p>
+      <p class="lede">Compare hackathons, grants and challenges in one table, with eligibility, deadlines in your time zone and submission rules quoted from each call's Rulecard. Organizers can build one with <a href="{builder_url}">Rulecard Builder</a>.</p>
     </header>
 
     <main class="layout">
@@ -92,16 +92,16 @@
           <p class="note">To try it, add <code>https://rulecard-fernhill.vercel.app/</code>, a call published from Rulecard Builder's download.</p>
           <p id="add-status" class="note" role="status"></p>
         </form>
-        <p class="note">The first three rows come from unofficial Rulecards built from each challenge's public Devpost pages, not published by their organizers; Harborline is a fictional example call. All four run on their own sites.</p>
+        <p class="note">The first three rows use unofficial Rulecards built by an entrant from public Devpost pages, not published or reviewed by those organizers. Harborline is a fictional example. Each call runs on its own origin.</p>
       </section>
 
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
         <h2 id="assistant-heading">Ask each call's Rulecard</h2>
         <p>For questions the table does not answer, the assistant asks each call's Rulecard after you approve each request.</p>
-        <p class="assistant-note">The assistant reads your situation from the form when a question needs it. It runs on your own key or your Otari or OpenRouter account, set in AI model settings below. Without one, it answers on Claude Haiku 5.5 through a limited free allowance from this project.</p>
+        <p class="assistant-note">The assistant reads your situation from the form when needed. Set your own API key or connect Otari or OpenRouter in AI model settings below; otherwise it uses Claude Haiku 5.5 on a limited free allowance.</p>
         <details class="example-answer" open>
           <summary>A recorded answer from four call sites</summary>
-          <p class="note">Asked on 8 December 2026 on the default model (claude-haiku-5-5), with the form above set to the same situation (18, Germany, final year of high school, team of 3, new project). The visitor agreed to four requests, one to each call's own site: rulecard-agenticweb.vercel.app, rulecard-hackout.vercel.app, rulecard-teensinai.vercel.app and rulecard-harborline.vercel.app.</p>
+          <p class="note">Asked on 8 December 2026 with claude-haiku-5-5. The form was set to the same situation (18, Germany, final year of high school, team of 3, new project), and the visitor approved one request to each call's own site: rulecard-agenticweb.vercel.app, rulecard-hackout.vercel.app, rulecard-teensinai.vercel.app and rulecard-harborline.vercel.app.</p>
           <p class="example-q">“Three of us, all 18 and in our last year of high school in Germany, want to enter with a new project. Which calls can we enter?”</p>
           <div class="example-a">
             <p>Based on the four Rulecards, Harborline is the only call that clearly accepts your team as described. The other three are probably open or unresolved, and their Rulecards are unofficial.</p>

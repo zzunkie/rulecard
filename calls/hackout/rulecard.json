@@ -3,13 +3,14 @@
   "call": {
     "slug": "hackout",
     "title": "HackOut! 2027",
+    "article": "",
     "organizer": "BranchOut! Veritas Education Leaders",
     "kind": "hackathon",
     "official_page": "https://hackout-branchout.devpost.com/",
     "unofficial": {
       "publisher": "an Open Agentic Web Challenge entrant (zzunkie)",
       "kicker": "Unofficial Rulecard · Made from public Devpost pages",
-      "note": "Unofficial Rulecard made from the public Devpost pages by an Open Agentic Web Challenge entrant, not published or reviewed by BranchOut! Veritas Education Leaders. The Devpost pages do not say which text governs when they differ, so each difference stays open.",
+      "note": "Built from public Devpost pages by an Open Agentic Web Challenge entrant (zzunkie); not published or reviewed by BranchOut! Veritas Education Leaders. Neither page states which text governs, so differences remain open.",
       "read_at": "2026-12-08",
       "sources": [
         {
@@ -111,8 +112,7 @@
     },
     "new_projects_only": true,
     "excluded_groups": [
-      "Organizers, judges and their immediate family members, who may not compete for prizes",
-      "Companies and professional organizations"
+      "Organizers, judges and their immediate family members (ineligible for prizes)"
     ],
     "sources": {
       "age": {
@@ -150,7 +150,7 @@
       "id": "registration_form",
       "level": "must",
       "label": "BranchOut! registration form for every member",
-      "detail": "completed before hacking begins on January 1; under 18, a parent, legal guardian or caregiver completes the consent section",
+      "detail": "completed before January 1; if under 18 or a minor where they live, a parent, legal guardian or caregiver completes the consent section",
       "sources": [
         {
           "doc": "rules",
@@ -261,7 +261,7 @@
   ],
   "conflicts": [
     {
-      "item": "when submissions open",
+      "item": "submission opening date in the overview's date line",
       "field": "deadlines",
       "between": [
         {
