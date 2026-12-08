@@ -71,6 +71,7 @@
         "slug": "harborline",
         "title": "Harborline Climate Hack",
         "organizer": "Harborline Foundation",
+        "fictional": true,
         "kind": "hackathon",
         "official_page": "./",
         "sample_queries": [

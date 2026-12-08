@@ -71,6 +71,7 @@
         "slug": "northfield",
         "title": "Northfield Student Builder Grant",
         "organizer": "Northfield University",
+        "fictional": true,
         "kind": "grant",
         "official_page": "./",
         "sample_queries": [

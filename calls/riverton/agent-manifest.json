@@ -71,6 +71,7 @@
         "slug": "riverton",
         "title": "Riverton Open Data Challenge",
         "organizer": "City of Riverton",
+        "fictional": true,
         "kind": "challenge",
         "official_page": "./",
         "sample_queries": [

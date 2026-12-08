@@ -9,7 +9,7 @@ Every value that comes from a document carries a `source` with the document id a
 | Field | Meaning |
 |---|---|
 | `schema` | `"rulecard/0"` |
-| `call` | `slug`, `title`, `organizer`, `kind` (such as `hackathon` or `grant`), `official_page`, `sample_queries`, optional `article` (`""` for a title that takes no "the"), and optional `unofficial` for a card not published by the organizer (see below) |
+| `call` | `slug`, `title`, `organizer`, `kind` (such as `hackathon` or `grant`), `official_page`, `sample_queries`, optional `article` (`""` for a title that takes no "the"), optional `fictional` (true for this repository's example calls, so the desk calls them examples), and optional `unofficial` for a card not published by the organizer (see below) |
 | `documents` | The call's documents: `id`, `title`, `file` (relative path) and optional `rank` (higher is shown first on the call page) |
 | `precedence` | Which document governs when documents differ: `stated_in` (the document that says so), `quote`, and `chosen_by_organizer` (true when no document says it and the organizer chose). `null` when nothing governs |
 | `deadlines` | `id`, `label`, `at` (ISO 8601 with the UTC offset), `tz` (IANA time zone) and `source` |

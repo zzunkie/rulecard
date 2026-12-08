@@ -71,6 +71,7 @@
         "slug": "lantern",
         "title": "Lantern Indie Game Jam",
         "organizer": "Lantern community",
+        "fictional": true,
         "kind": "game_jam",
         "official_page": "./",
         "sample_queries": [
