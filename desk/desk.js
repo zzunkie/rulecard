@@ -347,7 +347,7 @@ export const Desk = {
         shownItems.length < items.length ? el("span", { class: "sub", text: `${items.length - shownItems.length} more under Sources and details` }) : null),
       el("td", { "data-label": "Organizer's documents" },
         el("span", { class: open.length ? "warn" : "", text: conflicts.length ? `${conflicts.length} ${conflicts.length === 1 ? "difference" : "differences"}` : "Consistent" }),
-        conflicts.length ? el("span", { class: "sub", text: open.length ? `${open.length} not decided by the organizer` : Desk.precedenceLine(card, docTitle) } ) : null),
+        conflicts.length ? el("span", { class: "sub", text: open.length ? (card.call.unofficial ? `${open.length} not settled by the documents` : `${open.length} not decided by the organizer`) : Desk.precedenceLine(card, docTitle) } ) : null),
     );
 
     const detail = el("tr", { class: "detail", id: detailId, hidden: true }, el("td", { colspan: "5" }, Desk.renderDetail(call, result, docTitle, zone)));

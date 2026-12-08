@@ -9,7 +9,7 @@ Every value that comes from a document carries a `source` with the document id a
 | Field | Meaning |
 |---|---|
 | `schema` | `"rulecard/0"` |
-| `call` | `slug`, `title`, `organizer`, `kind` (such as `hackathon` or `grant`), `official_page`, `sample_queries`, optional `article` (`""` for a title that takes no "the"), optional `fictional` (true for this repository's example calls, so the desk calls them examples), and optional `unofficial` for a card not published by the organizer (see below) |
+| `call` | `slug`, `title`, `organizer`, `kind` (such as `hackathon` or `grant`), `official_page`, `sample_queries`, optional `article` (`""` for a title that takes no "the"), optional `fictional` (`true` for a fictional example call, so callers label it as one), and optional `unofficial` for a card not published by the organizer (see below) |
 | `documents` | The call's documents: `id`, `title`, `file` (relative path) and optional `rank` (higher is shown first on the call page) |
 | `precedence` | Which document governs when documents differ: `stated_in` (the document that says so), `quote`, and `chosen_by_organizer` (true when no document says it and the organizer chose). `null` when nothing governs |
 | `deadlines` | `id`, `label`, `at` (ISO 8601 with the UTC offset), `tz` (IANA time zone) and `source` |
@@ -23,7 +23,7 @@ Every value that comes from a document carries a `source` with the document id a
 
 | Field | Meaning |
 |---|---|
-| `min_age`, `max_age` | Age limits on the deadline, or `null` |
+| `min_age`, `max_age` | Minimum and maximum age in years, or `null` |
 | `age_of_majority` | `true` when entrants must have reached the legal age of majority where they reside (which varies by country, so `min_age` is `null`) |
 | `age_on` | When age counts: `entry` or `deadline` |
 | `guardian_consent_under` | Entrants under this age need a parent or guardian's consent, or `null` |

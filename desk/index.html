@@ -90,7 +90,7 @@
             <input id="add-url" name="url" type="url" placeholder="https://organizer.example/call/" required>
             <button type="submit">Add</button>
           </div>
-          <p class="note">To try it, add <code>https://rulecard-fernhill.vercel.app/</code>, a call published from Rulecard Builder's download.</p>
+          <p class="note">To try it, add <code>https://rulecard-fernhill.vercel.app/</code>, a fictional call published from Rulecard Builder's download.</p>
           <p id="add-status" class="note" role="status"></p>
         </form>
         <p class="note">The first three rows use unofficial Rulecards built by an entrant from public Devpost pages, not published or reviewed by those organizers. Harborline is a fictional example. Each call runs on its own origin.</p>
@@ -102,24 +102,19 @@
         <p class="assistant-note">The assistant reads your situation from the form when needed. Set your own API key or connect Otari or OpenRouter in AI model settings below; otherwise it uses Claude Haiku 5.5 on a limited free allowance.</p>
         <details class="example-answer" open>
           <summary>A recorded answer from four call sites</summary>
-          <p class="note">Asked on 8 December 2026 with claude-haiku-5-5. The form was set to the same situation (18, Germany, final year of high school, team of 3, new project, no link to an organizer or sponsor), and the visitor approved one request to each call's own site: rulecard-agenticweb.vercel.app, rulecard-hackout.vercel.app, rulecard-teensinai.vercel.app and rulecard-harborline.vercel.app.</p>
+          <p class="note">Asked on 9 December 2026 with claude-haiku-5-5, with the form set to 18, Germany, final year of high school, team of 3, new project and no organizer or sponsor link. One request was approved to each call's site: rulecard-agenticweb.vercel.app, rulecard-hackout.vercel.app, rulecard-teensinai.vercel.app and rulecard-harborline.vercel.app.</p>
           <p class="example-q">“Three of us, all 18 and in our last year of high school in Germany, want to enter with a new project and narrate the demo video with a text-to-speech voice. Which calls can we enter, and is that voice allowed?”</p>
           <div class="example-a">
-            <p><strong>Short answer:</strong> Three calls can be entered by your team as described. Teens in AI is unclear on age, so ask its organizer. A text-to-speech voice is not forbidden in any of the four calls, though HackOut! asks that AI tools be disclosed.</p>
-            <div class="table-wrap"><table><thead><tr><th scope="col">Call</th><th scope="col">Can your team enter?</th><th scope="col">Text-to-speech narration</th></tr></thead><tbody>
-              <tr><td>Open Agentic Web Challenge</td><td>Yes.</td><td>Allowed.</td></tr>
-              <tr><td>HackOut! 2027</td><td>Yes, if all three stay enrolled in high school through January 31, 2027.</td><td>Not forbidden. Disclosure rule applies.</td></tr>
-              <tr><td>Teens in AI Global Challenge 2027</td><td>Unclear. Ask the organizer.</td><td>No rule either way. Ask the organizer.</td></tr>
-              <tr><td>Harborline Climate Hack</td><td>Yes.</td><td>Allowed.</td></tr></tbody></table></div>
-            <p><strong>Per call</strong></p>
-            <ul>
-              <li><strong>Open Agentic Web Challenge:</strong> Eligible if "at least the age of majority where they reside as of the time of entry," and all three qualify at 18. The rules say "Projects must be either newly created by the Entrant or..." so your new project qualifies. A voiceover is allowed: the Q&amp;A says "A voiceover tool is fine," and the Official Rules prevail over the Overview's "not AI generated" wording.</li>
-              <li><strong>HackOut! 2027:</strong> The rules require being "between 13 and 18 years old at the time of registration" and being "enrolled in high school, grades 9 through 12, at registration and through January 31, 2027." They add: "Students who graduate or leave high school before January 31, 2027, are not eligible." Projects must be created from January 1 to January 31, and "Projects that existed before the event are not eligible." For the voice, the documents say "AI tools, including coding assistants, may be used and must be disclosed," but they do not say whether a voice generator counts as an AI tool.</li>
-              <li><strong>Teens in AI Global Challenge 2027:</strong> The documents conflict on age. The overview says "Ages 13+ only," but the rules say "strictly restricted to individuals under 18 years of age at the time of entry." Neither document says which governs, so the organizer must decide. Your team size and high school status are otherwise fine. Neither document mentions synthetic voices. Official page: https://teens-in-ai.devpost.com/</li>
-              <li><strong>Harborline Climate Hack:</strong> The Official Rules say the event "is open to individuals who are at least 18 years old at the time of entry, and to teams of up to four (4)." Your team of three qualifies. For the voice, the rules say "The video should include the entrant explaining the project," and set no rule on synthetic audio. The Overview's "must include the entrant explaining the project (not AI generated)" does not apply, because the Official Rules prevail.</li>
-            </ul>
-            <p>The age of majority of 18 for Germany comes from Wikipedia's list.</p>
-            <p>The Rulecards for the Open Agentic Web Challenge, HackOut! 2027 and Teens in AI were not made by their organizers, so treat them as unofficial. The Harborline Rulecard is for a fictional example call made by its organizer for this demo.</p>
+            <p><strong>Short answer:</strong> All three of you can enter the Open Agentic Web Challenge and Harborline Climate Hack. HackOut! 2027 is open to you if each of you is still enrolled on January 31, 2027. For the Teens in AI Global Challenge 2027, the documents conflict on the age limit, so you need to ask the organizer. No call's rules forbid a text-to-speech narration, though Harborline recommends an entrant's own voice.</p>
+            <div class="table-wrap"><table><thead><tr><th scope="col">Call</th><th scope="col">Can you enter?</th><th scope="col">Text-to-speech narration</th></tr></thead><tbody>
+              <tr><td>Open Agentic Web Challenge</td><td>Yes. The rules admit individuals "at least the age of majority where they reside," and Germany's is 18 (Wikipedia's list).</td><td>Allowed. The Rules say the video "should include the Entrant explaining the Project," and the Office Hour Q&amp;A of 24 November 2026 says "A voiceover tool is fine."</td></tr>
+              <tr><td>HackOut! 2027</td><td>Yes, if each of you is still enrolled on January 31, 2027. The rules say students "who graduate or leave high school before January 31, 2027, are not eligible."</td><td>No rule. Neither document mentions narration or text-to-speech. If you treat the voice as an AI tool, you must "List which ones you used and what for."</td></tr>
+              <tr><td>Teens in AI Global Challenge 2027</td><td>Unclear. The overview says "Ages 13+ only," but the rules say "strictly restricted to individuals under 18 years of age at the time of entry." The organizer has not said which applies, so ask them before you enter.</td><td>No rule on how narration is produced.</td></tr>
+              <tr><td>Harborline Climate Hack</td><td>Yes. The Official Rules say the Hackathon is "open to individuals who are at least 18 years old at the time of entry, and to teams of up to four (4) such individuals."</td><td>Not prohibited. The Official Rules govern over the overview's "not AI generated" wording. Having the entrant explain the project in their own voice is recommended.</td></tr></tbody></table></div>
+            <p>The Open Agentic Web Challenge, HackOut! 2027 and Teens in AI Rulecards were not made by their organizers, so treat them as unofficial. The Harborline Rulecard is for a fictional example call made for this demo.</p>
+            <p>For the Teens in AI question, ask the organizer at https://teens-in-ai.devpost.com/.</p>
+            <p>Official pages: <a href="https://cognizant-agenticweb.devpost.com/" target="_blank" rel="noopener noreferrer">Open Agentic Web Challenge</a>, <a href="https://hackout-branchout.devpost.com/" target="_blank" rel="noopener noreferrer">HackOut! 2027</a>, <a href="https://teens-in-ai.devpost.com/" target="_blank" rel="noopener noreferrer">Teens in AI</a>, <a href="https://rulecard-harborline.vercel.app/" target="_blank" rel="noopener noreferrer">Harborline Climate Hack</a>.</p>
+            <p>Your team of three is within the team limits for all four calls.</p>
           </div>
         </details>
         <p id="assistant-status" role="status">Loading the assistant…</p>
