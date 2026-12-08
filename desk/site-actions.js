@@ -32,7 +32,7 @@ class SiteActions {
         return {
           title: card?.call.title || call.title,
           organizer: card?.call.organizer || null,
-          rulecard_by: card ? (card.call.unofficial ? `${card.call.unofficial.publisher}, not the organizer` : card.call.fictional ? "the makers of this demo; the call itself is a fictional example" : "the organizer") : null,
+          rulecard_by: card ? (card.call.unofficial ? `${card.call.unofficial.publisher}, not the organizer` : card.call.fictional ? "the Rulecard project, for a fictional example call" : "the organizer") : null,
           rulecard_tool: call.slot || call.url.split("/").pop(),
           rulecard_url: call.url,
           official_page: call.data?.official || null,
