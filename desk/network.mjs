@@ -43,7 +43,7 @@ const SAMPLE_QUERIES = [
   "Which of these calls can I enter, given my situation on this page?",
   "We are a team of 5. One of us is 17 and lives in Quebec. Which calls can we enter?",
   "When does each call close in my time?",
-  "Does the Harborline video have to be narrated by me?",
+  "Can I narrate my Open Agentic Web Challenge video with a voiceover tool?",
 ];
 
 // Calls the visitor adds on the page are reached through these link slots. desk.js
@@ -67,7 +67,7 @@ How to work:
 - For which calls are on this page, their Rulecard tool names and official pages, call website_get_calls first.
 - For a question about the visitor's own eligibility, call website_get_situation to read what they entered on this page. Put in each Rulecard request only the facts that question needs.
 - Calls the visitor added on this page are reached through ${ADDED_SLOTS.join(" and ")}. Use one only when website_get_calls gives it as a call's Rulecard tool.
-- For a question about a call's eligibility, dates, what to submit, judging or prizes, ask that call's Rulecard tool, and only the calls the question is about. Put in the request only the facts the question needs, such as an age, country, student status or team size the visitor gave in this chat.
+- For a question about a call's eligibility, dates, what to submit, judging or prizes, ask that call's Rulecard tool, and only the calls the question is about. You can ask at most four Rulecards per question: when a question covers more, ask the four the visitor names first, or else the first four listed, and say which calls you did not ask. Put in the request only the facts the question needs, such as an age, country, student status or team size the visitor gave in this chat.
 ${calls.map((c) => `- For the ${c.title}, ask ${toolName(c.url)}.`).join("\n")}
 - To give a deadline in the visitor's own time, call website_local_time with the ISO 8601 value the Rulecard gives.
 - Pass on each Rulecard's answer with its quote and the document it comes from. Keep each Rulecard's conclusion as it gave it: if it says a rule allows something, forbids it, only recommends it or sets no rule, say the same. When a Rulecard says the organizer's documents disagree, say which document governs, or that the organizer has not decided and the visitor should ask them. When the visitor should ask an organizer, give that call's official page from website_get_calls. Add no doubts or advice the Rulecards did not give: a call with no rule on a point simply has no such rule.

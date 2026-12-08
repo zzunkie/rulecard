@@ -312,6 +312,8 @@ export const Desk = {
     const deadline = card.deadlines.find((d) => d.id === "submission") || card.deadlines[card.deadlines.length - 1];
     const due = deadline ? describeDeadline(deadline, zone) : null;
     const items = card.submission || [];
+    // A long list stays in the details; the table shows the first six must and should items.
+    const shownItems = items.length > 6 ? items.filter((i) => i.level !== "may").slice(0, 6) : items;
     const conflicts = card.conflicts || [];
     const open = conflicts.filter((c) => c.status === "open");
     // A deadline the documents disagree on, with nothing deciding it, shows every reading.
@@ -324,7 +326,7 @@ export const Desk = {
     const main = el("tr", { class: "main" },
       el("th", { scope: "row", "data-label": "Call" },
         el("a", { class: "call-title", href: call.data.official, target: "_blank", rel: "noopener", text: card.call.title }),
-        el("span", { class: "host", text: `${card.call.organizer} · ${host}` }),
+        el("span", { class: "host", text: card.call.unofficial ? `${card.call.organizer} · unofficial Rulecard at ${host}` : `${card.call.organizer} · ${host}` }),
         toggle),
       el("td", { "data-label": "Can you enter?" },
         el("span", { class: `verdict ${result.verdict}`, text: VERDICT_WORDS[result.verdict] }),
@@ -338,8 +340,9 @@ export const Desk = {
         due ? el("span", { class: "sub", text: due.passed ? "Closed" : `${due.days_left} days left` }) : null),
       el("td", { "data-label": "What to submit" },
         items.length
-          ? el("ul", { class: "items" }, items.map((i) => el("li", { class: `level-${i.level}`, text: i.level === "must" ? (i.label || i.detail) : `${LEVEL_WORDS[i.level]}: ${i.label || i.detail}` })))
-          : el("span", { text: "Not stated" })),
+          ? el("ul", { class: "items" }, shownItems.map((i) => el("li", { class: `level-${i.level}`, text: i.level === "must" ? (i.label || i.detail) : `${LEVEL_WORDS[i.level]}: ${i.label || i.detail}` })))
+          : el("span", { text: "Not stated" }),
+        shownItems.length < items.length ? el("span", { class: "sub", text: `${items.length - shownItems.length} more under Sources and details` }) : null),
       el("td", { "data-label": "Organizer's documents" },
         el("span", { class: open.length ? "warn" : "", text: conflicts.length ? `${conflicts.length} ${conflicts.length === 1 ? "difference" : "differences"}` : "Consistent" }),
         conflicts.length ? el("span", { class: "sub", text: open.length ? `${open.length} not decided by the organizer` : Desk.precedenceLine(card, docTitle) } ) : null),
@@ -426,6 +429,7 @@ export const Desk = {
 
     const links = el("p", { class: "links" },
       el("a", { href: call.data.official, target: "_blank", rel: "noopener", text: "Official page" }), " · ",
+      card.call.unofficial ? el("a", { href: call.data.folder, target: "_blank", rel: "noopener", text: "Unofficial Rulecard page" }) : null, card.call.unofficial ? " · " : null,
       el("a", { href: call.data.cardUrl, target: "_blank", rel: "noopener", text: "rulecard.json" }), " · ",
       el("span", { text: `Agent: ${call.url}` }));
 

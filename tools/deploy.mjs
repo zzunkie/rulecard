@@ -30,7 +30,12 @@ for (const [key, url, dir] of sites) {
   if (only.length && !only.includes(key)) continue;
   if (!existsSync(dir)) { console.error(`${key}: ${dir} is missing; run tools/assemble.mjs ${env}`); process.exit(1); }
   const project = new URL(url).hostname.split(".")[0];
-  if (!existsSync(join(dir, ".vercel", "project.json"))) vercel(["link", "--yes", "--project", project], dir);
+  if (!existsSync(join(dir, ".vercel", "project.json"))) {
+    vercel(["link", "--yes", "--project", project], dir);
+    // Inside this Git repository, linking also connects the project to GitHub, and every
+    // push would then build the repository root. These sites deploy from the CLI only.
+    try { vercel(["git", "disconnect", "--yes"], dir); } catch { /* not connected */ }
+  }
   // `vercel link` saves a token in .env.local; remove it before anything is uploaded.
   rmSync(join(dir, ".env.local"), { force: true });
   if (!existsSync(join(dir, ".vercelignore"))) { console.error(`${key}: .vercelignore is missing; run tools/assemble.mjs ${env}`); process.exit(1); }

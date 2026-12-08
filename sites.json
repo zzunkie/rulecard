@@ -4,6 +4,7 @@
     "builder": "http://127.0.0.1:8105/",
     "router": "http://127.0.0.1:8113/api/v1",
     "calls": {
+      "agenticweb": "http://127.0.0.1:8114/",
       "harborline": "http://127.0.0.1:8101/",
       "northfield": "http://127.0.0.1:8102/",
       "riverton": "http://127.0.0.1:8103/",
@@ -25,6 +26,7 @@
     "router": "https://rulecard-llm.vercel.app/api/v1",
     "lab": "https://rulecard-lab.vercel.app/",
     "calls": {
+      "agenticweb": "https://rulecard-agenticweb.vercel.app/",
       "harborline": "https://rulecard-harborline.vercel.app/",
       "northfield": "https://rulecard-northfield.vercel.app/",
       "riverton": "https://rulecard-riverton.vercel.app/",

@@ -25,3 +25,10 @@ a { color: var(--accent); }
 @media (max-width: 600px) {
   .top, .call-layout { padding-left: 16px; padding-right: 16px; }
 }
+.unofficial { margin: 0 0 12px; max-width: 72ch; font: 15px/1.5 system-ui, sans-serif; color: var(--muted); }
+.doc .source { font: 13px/1.5 system-ui, sans-serif; color: var(--muted); }
+.example-answer { margin: 0 0 16px; font-size: 15px; }
+.example-answer summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.example-answer .note { margin: 8px 0; color: var(--muted); font-size: 14px; }
+.example-q { margin: 0 0 8px; padding: 8px 12px; background: #f3f4f6; border-radius: 6px; }
+.example-a p { max-width: 80ch; }

@@ -1,0 +1,576 @@
+{
+  "brand": "Open Agentic Web Challenge · Unofficial Rulecard",
+  "networks": [
+    {
+      "name": "agenticweb_rulecard",
+      "front_man": "rules_desk",
+      "hocon": "./agenticweb_rulecard.network.json",
+      "description": "Unofficial Rulecard for the Open Agentic Web Challenge, made by zzunkie (an entrant): answers about eligibility, deadlines and what to submit, quoting the organizer's public documents.",
+      "tags": [
+        "rulecard",
+        "hackathon"
+      ],
+      "sample_queries": [
+        "Can I narrate my demo video with a text-to-speech voice?",
+        "Can I put the demo video on Vimeo?",
+        "How long does my site have to stay online?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This Rulecard calls no other site."
+  },
+  "agent_mcp": {
+    "protocol": "agenticweb-rulecard-agent-mcp/v1",
+    "network": "agenticweb_rulecard",
+    "front_man": "rules_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "linking": {
+    "protocol": "agenticweb-rulecard-link/v1",
+    "exports": [
+      {
+        "network": "agenticweb_rulecard",
+        "front_man": "rules_desk",
+        "aliases": [
+          "agenticweb_rulecard",
+          "rules_desk"
+        ],
+        "url": "agenticweb_rulecard"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "rulecard": {
+    "profile": "rulecard/0",
+    "card": "./rulecard.json",
+    "official_page": "https://cognizant-agenticweb.devpost.com/",
+    "data": {
+      "schema": "rulecard/0",
+      "call": {
+        "slug": "agenticweb",
+        "title": "Open Agentic Web Challenge",
+        "organizer": "Cognizant",
+        "kind": "hackathon",
+        "official_page": "https://cognizant-agenticweb.devpost.com/",
+        "unofficial": {
+          "publisher": "zzunkie (an entrant)",
+          "note": "An unofficial Rulecard made from the challenge's public Devpost pages. Cognizant did not publish or review it. The precedence clause in the Official Rules settles each conflict below.",
+          "read_at": "2026-12-07",
+          "sources": [
+            {
+              "doc": "overview",
+              "title": "Overview and what to submit",
+              "url": "https://cognizant-agenticweb.devpost.com/"
+            },
+            {
+              "doc": "qa",
+              "title": "Office Hour (Nov 24, 9am PT) - Q&A Summary",
+              "url": "https://cognizant-agenticweb.devpost.com/updates"
+            },
+            {
+              "doc": "rules",
+              "title": "Official Rules",
+              "url": "https://cognizant-agenticweb.devpost.com/rules",
+              "part": "Sections 1, 3 to 6 and 8, and three paragraphs of section 11"
+            }
+          ]
+        },
+        "sample_queries": [
+          "Can I narrate my demo video with a text-to-speech voice?",
+          "Can I put the demo video on Vimeo?",
+          "How long does my site have to stay online?"
+        ]
+      },
+      "documents": [
+        {
+          "id": "rules",
+          "title": "Official Rules",
+          "file": "docs/rules.md",
+          "rank": 1
+        },
+        {
+          "id": "qa",
+          "title": "Office Hour Q&A, 24 November 2026",
+          "file": "docs/office-hour-qa.md",
+          "rank": 2
+        },
+        {
+          "id": "overview",
+          "title": "Overview",
+          "file": "docs/overview.md",
+          "rank": 3
+        }
+      ],
+      "precedence": {
+        "stated_in": "rules",
+        "quote": "If there is any discrepancy or inconsistency between the terms and conditions of the Official Rules and disclosures or other statements contained in any Hackathon materials, including but not limited to the Hackathon Submission form, Hackathon Website, or advertising, the terms and conditions of the Official Rules shall prevail.",
+        "chosen_by_organizer": false
+      },
+      "deadlines": [
+        {
+          "id": "submission_opens",
+          "label": "Submission Period opens",
+          "at": "2026-11-11T20:00:00-08:00",
+          "tz": "America/Los_Angeles",
+          "source": {
+            "doc": "rules",
+            "quote": "Wednesday, November 11, 2026 (8:00 pm Pacific Time)"
+          }
+        },
+        {
+          "id": "submission",
+          "label": "Submission deadline",
+          "at": "2027-01-11T08:00:00-08:00",
+          "tz": "America/Los_Angeles",
+          "source": {
+            "doc": "rules",
+            "quote": "Monday, January 11, 2027 (8:00 am Pacific Time)"
+          }
+        },
+        {
+          "id": "judging_opens",
+          "label": "Judging Period opens",
+          "at": "2027-01-11T10:00:00-08:00",
+          "tz": "America/Los_Angeles",
+          "source": {
+            "doc": "rules",
+            "quote": "Judging Period: Monday, January 11, 2027 (10:00 am Pacific Time)"
+          }
+        },
+        {
+          "id": "judging_closes",
+          "label": "Judging Period ends",
+          "at": "2027-01-18T17:00:00-08:00",
+          "tz": "America/Los_Angeles",
+          "source": {
+            "doc": "rules",
+            "quote": "Monday, January 18, 2027 (5:00 pm Pacific Time) (“Judging Period”)"
+          }
+        },
+        {
+          "id": "winners",
+          "label": "Winners announced (on or around)",
+          "at": "2027-01-19T08:00:00-08:00",
+          "tz": "America/Los_Angeles",
+          "source": {
+            "doc": "rules",
+            "quote": "Winners Announced: On or around Tuesday, January 19, 2027 (8:00 am Pacific Time)."
+          }
+        }
+      ],
+      "eligibility": {
+        "min_age": null,
+        "max_age": null,
+        "age_of_majority": true,
+        "age_on": "entry",
+        "guardian_consent_under": null,
+        "countries": {
+          "mode": "all_except",
+          "list": [
+            "BR",
+            "RU",
+            "CU",
+            "IR",
+            "KP"
+          ],
+          "subregions_excluded": [
+            "CA-QC",
+            "UA-43"
+          ],
+          "region_names": {
+            "CA-QC": "Quebec",
+            "UA-43": "Crimea"
+          },
+          "also_excluded": "any other country which is comprehensively sanctioned by the U.S. Treasury’s Office of Foreign Assets Control, and any place where the laws of the United States or local law prohibits participating or receiving a prize"
+        },
+        "students": null,
+        "team_size": {
+          "min": 1,
+          "max": null
+        },
+        "new_projects_only": false,
+        "excluded_groups": [
+          "Organizations involved with the design, production, paid promotion, execution, or distribution of the Hackathon, including the Sponsor and Administrator",
+          "Any Judge, or any individual who reports to a Judge or works on the same team as a Judge",
+          "Employees of the Sponsor and the Partners may enter, but only for the Employee Prize"
+        ],
+        "sources": {
+          "age": {
+            "doc": "rules",
+            "quote": "Individuals who are at least the age of majority where they reside as of the time of entry"
+          },
+          "countries": {
+            "doc": "rules",
+            "quote": "Individuals who are residents of, or Organizations domiciled in, a country, state, province or territory where the laws of the United States or local law prohibits participating or receiving a prize in the Hackathon (including, but not limited to, Brazil, Quebec, Russia, Crimea, Cuba, Iran, and North Korea and any other country which is comprehensively sanctioned by the U.S. Treasury’s Office of Foreign Assets Control)"
+          },
+          "team_size": {
+            "doc": "rules",
+            "quote": "Teams of Eligible Individuals (“Teams”)"
+          },
+          "new_projects": {
+            "doc": "rules",
+            "quote": "Projects must be either newly created by the Entrant or, if the Entrant’s Project existed prior to the Hackathon Submission Period, must have been significantly updated after the start of the Hackathon Submission Period."
+          },
+          "excluded_groups": {
+            "doc": "rules",
+            "quote": "Any Judge (defined below), or any individual who reports to a Judge or works on the same team as a Judge"
+          }
+        }
+      },
+      "submission": [
+        {
+          "id": "site_url",
+          "level": "must",
+          "label": "URL of your public open agentic website",
+          "detail": "the site must contain a conforming agent network .json file, a runtime file that runs it in the browser and an interface to interact with the agent network",
+          "sources": [
+            {
+              "doc": "rules",
+              "quote": "Provide the URL to your (public) open agentic web site. It must contain the following:"
+            },
+            {
+              "doc": "rules",
+              "quote": "a publicly accessible conforming `.json` file that describes an agent network and its capabilities"
+            }
+          ]
+        },
+        {
+          "id": "llm_settings",
+          "level": "may",
+          "label": "Interface to configure LLMs and keys",
+          "detail": "optional",
+          "sources": [
+            {
+              "doc": "rules",
+              "quote": "an optional interface that allows users to configure LLMs and keys to be used by the agents"
+            }
+          ]
+        },
+        {
+          "id": "description",
+          "level": "must",
+          "label": "Text description",
+          "detail": "should explain the features and functionality of the project",
+          "sources": [
+            {
+              "doc": "rules",
+              "quote": "Include a text description that should explain the features and functionality of your Project."
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "level": "must",
+          "label": "Demonstration video",
+          "detail": "a demonstration video of the project",
+          "sources": [
+            {
+              "doc": "rules",
+              "quote": "Include a demonstration video of your Project."
+            }
+          ]
+        },
+        {
+          "id": "video_length",
+          "level": "should",
+          "label": "Video under two minutes",
+          "detail": "judges are not required to watch beyond two minutes",
+          "sources": [
+            {
+              "doc": "rules",
+              "quote": "should be less than two (2) minutes. Judges are not required to watch beyond two minutes"
+            }
+          ]
+        },
+        {
+          "id": "video_browser",
+          "level": "should",
+          "label": "Video shows the project running in a browser",
+          "detail": "footage of the project running in a web browser",
+          "sources": [
+            {
+              "doc": "rules",
+              "quote": "should include footage that shows the Project running in a web browser"
+            }
+          ]
+        },
+        {
+          "id": "video_narration",
+          "level": "should",
+          "label": "Video includes the entrant explaining the project",
+          "detail": "the Official Rules say should; the office hour summary says a voiceover tool is fine",
+          "sources": [
+            {
+              "doc": "rules",
+              "quote": "should include the Entrant explaining the Project"
+            },
+            {
+              "doc": "qa",
+              "quote": "A narration of what is happening. A voiceover tool is fine."
+            }
+          ]
+        },
+        {
+          "id": "video_youtube",
+          "level": "must",
+          "label": "Video public on YouTube",
+          "detail": "uploaded and publicly visible on YouTube, with its link on the submission form",
+          "sources": [
+            {
+              "doc": "rules",
+              "quote": "must be uploaded to and made publicly visible on YouTube and a link to the video must be provided on the submission form on the Hackathon Website"
+            }
+          ]
+        },
+        {
+          "id": "video_rights",
+          "level": "must",
+          "label": "No third-party trademarks or copyrighted material without permission",
+          "detail": "no third party trademarks or copyrighted music or other material without permission",
+          "sources": [
+            {
+              "doc": "rules",
+              "quote": "must not include third party trademarks, or copyrighted music or other material unless the Entrant has permission to use such material."
+            }
+          ]
+        },
+        {
+          "id": "screenshots",
+          "level": "must",
+          "label": "Screenshots",
+          "detail": "one or more screenshots of the website",
+          "sources": [
+            {
+              "doc": "rules",
+              "quote": "Provide one or more screenshots of your website."
+            }
+          ]
+        },
+        {
+          "id": "otari",
+          "level": "must",
+          "label": "If you use Mozilla Otari: account email and feedback",
+          "detail": "only for projects that use Otari",
+          "sources": [
+            {
+              "doc": "overview",
+              "quote": "Provide the email on your Otari account so we can match your submission to your usage."
+            },
+            {
+              "doc": "overview",
+              "quote": "In a sentence or two, include a problem you faced when using Otari and how it could improve."
+            }
+          ]
+        },
+        {
+          "id": "available_for_judging",
+          "level": "must",
+          "label": "Project free and open to judges until judging ends",
+          "detail": "free of charge and without restriction until the Judging Period ends",
+          "sources": [
+            {
+              "doc": "rules",
+              "quote": "The Entrant must make the Project available free of charge and without any restriction, for testing, evaluation and use by the Sponsor, Administrator and Judges until the Judging Period ends."
+            }
+          ]
+        },
+        {
+          "id": "english",
+          "level": "must",
+          "label": "English, or an English translation",
+          "detail": "video, text description and testing instructions",
+          "sources": [
+            {
+              "doc": "rules",
+              "quote": "All Submission materials must be in English or, if not in English, the Entrant must provide an English translation of the demonstration video, text description, and testing instructions as well as all other materials submitted."
+            }
+          ]
+        },
+        {
+          "id": "new_or_updated",
+          "level": "must",
+          "label": "New project, or significantly updated during the Submission Period",
+          "detail": "explain how an existing project was updated",
+          "sources": [
+            {
+              "doc": "rules",
+              "quote": "Entrants should explain how their Project was significantly updated during the Submission Period."
+            }
+          ]
+        },
+        {
+          "id": "community_tools",
+          "level": "may",
+          "label": "Tools or services built and shared along the way",
+          "detail": "may count under the Potential Impact criterion",
+          "sources": [
+            {
+              "doc": "rules",
+              "quote": "Optional but encouraged: Entrants who build additional tools or services while creating their Project and share them with the community may describe and link them in their Submission. These may be considered under the Potential Impact criterion."
+            }
+          ]
+        }
+      ],
+      "judging": [
+        {
+          "criterion": "Technological Implementation",
+          "weight": 0.25
+        },
+        {
+          "criterion": "Design",
+          "weight": 0.25
+        },
+        {
+          "criterion": "Potential Impact",
+          "weight": 0.25
+        },
+        {
+          "criterion": "Quality of the Idea",
+          "weight": 0.25
+        }
+      ],
+      "prizes": [
+        {
+          "name": "First Prize",
+          "amount": 5000,
+          "currency": "USD",
+          "count": 1,
+          "also": "$1,500 USD Otari credits, swag and social promotion"
+        },
+        {
+          "name": "Second Prize",
+          "amount": 3000,
+          "currency": "USD",
+          "count": 1,
+          "also": "$750 USD Otari credits, swag and social promotion"
+        },
+        {
+          "name": "Third Prize",
+          "amount": 2000,
+          "currency": "USD",
+          "count": 1,
+          "also": "$500 USD Otari credits, swag and social promotion"
+        },
+        {
+          "name": "Employee Prize",
+          "amount": 250,
+          "currency": "USD",
+          "count": 1,
+          "also": "paid in Otari credits, with swag and social promotion; for Employee Entrants only"
+        }
+      ],
+      "conflicts": [
+        {
+          "item": "whether the entrant must narrate the video",
+          "field": "submission",
+          "between": [
+            {
+              "doc": "overview",
+              "quote": "must include the Entrant explaining the Project (not AI generated)"
+            },
+            {
+              "doc": "rules",
+              "quote": "should include the Entrant explaining the Project"
+            },
+            {
+              "doc": "qa",
+              "quote": "A narration of what is happening. A voiceover tool is fine."
+            }
+          ],
+          "resolution": "The Official Rules prevail over the Devpost submission page: the video should include the entrant explaining the project, a recommendation rather than a requirement, and nothing in the rules forbids an AI voice. The office hour summary adds that a voiceover tool is fine.",
+          "status": "resolved"
+        },
+        {
+          "item": "where the video is hosted",
+          "field": "submission",
+          "between": [
+            {
+              "doc": "overview",
+              "quote": "a public demo video of up to 2 minutes on YouTube or Vimeo"
+            },
+            {
+              "doc": "rules",
+              "quote": "must be uploaded to and made publicly visible on YouTube"
+            }
+          ],
+          "resolution": "The Official Rules prevail: upload the video to YouTube and make it public. Vimeo appears only in the reminder on the Devpost page.",
+          "status": "resolved"
+        },
+        {
+          "item": "video length",
+          "field": "submission",
+          "between": [
+            {
+              "doc": "overview",
+              "quote": "a public demo video of up to 2 minutes"
+            },
+            {
+              "doc": "qa",
+              "quote": "(It must be under 2 minutes.)"
+            },
+            {
+              "doc": "rules",
+              "quote": "should be less than two (2) minutes. Judges are not required to watch beyond two minutes"
+            }
+          ],
+          "resolution": "The Official Rules prevail: the video should be less than two minutes, and judges are not required to watch beyond two minutes, so keep it under two minutes.",
+          "status": "resolved"
+        },
+        {
+          "item": "how long the project must stay online",
+          "field": "submission",
+          "between": [
+            {
+              "doc": "qa",
+              "quote": "Until one week after judging ends: 18 January, 5pm Pacific."
+            },
+            {
+              "doc": "rules",
+              "quote": "The Entrant must make the Project available free of charge and without any restriction, for testing, evaluation and use by the Sponsor, Administrator and Judges until the Judging Period ends."
+            }
+          ],
+          "resolution": "The Official Rules prevail: keep the project available until the Judging Period ends on Monday, January 18, 2027 at 5:00 pm Pacific Time, the date the office hour summary also gives. Its words \"one week after judging ends\" do not match that date. The summary adds that judges may ask some entrants, particularly winners, to keep sites up longer.",
+          "status": "resolved"
+        },
+        {
+          "item": "when submissions opened",
+          "field": "deadlines",
+          "between": [
+            {
+              "doc": "overview",
+              "quote": "Submissions open: Nov 11, 2026 @ 8:15pm PST"
+            },
+            {
+              "doc": "rules",
+              "quote": "Wednesday, November 11, 2026 (8:00 pm Pacific Time)"
+            }
+          ],
+          "resolution": "The Official Rules prevail: the Submission Period opened on Wednesday, November 11, 2026 at 8:00 pm Pacific Time.",
+          "status": "resolved"
+        }
+      ],
+      "updated_at": "2026-12-08T00:00:00Z"
+    }
+  }
+}

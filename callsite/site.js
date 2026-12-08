@@ -3,7 +3,7 @@
 // runtime's own confirmation dialog.
 
 export class AssistantMount {
-  static GREETING = "I answer questions about this call from its official documents and quote the exact sentences.";
+  static GREETING = "I answer questions about this call from the documents on this page and quote the exact sentences.";
 
   static async start() {
     const status = document.querySelector("#assistant-status");

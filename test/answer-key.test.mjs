@@ -9,14 +9,16 @@ const load = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8")
 const profiles = load("../desk/examples.json");
 // Example applicants give a birth date, so ages are computed for a fixed day of entry.
 const CTX = { today: "2026-12-01T00:00:00Z" };
-const cards = Object.fromEntries(["harborline", "northfield", "riverton", "lantern"].map((s) => [s, load(`../calls/${s}/rulecard.json`)]));
+const cards = Object.fromEntries(["harborline", "northfield", "riverton", "lantern", "agenticweb"].map((s) => [s, load(`../calls/${s}/rulecard.json`)]));
 
 const E = "eligible", N = "not_eligible", Q = "needs_check";
 const key = {
-  P1: { harborline: E, northfield: N, riverton: N, lantern: E },
-  P2: { harborline: N, northfield: Q, riverton: E, lantern: E },
-  P3: { harborline: N, northfield: E, riverton: N, lantern: E },
-  P4: { harborline: E, northfield: E, riverton: N, lantern: E },
+  // The Open Agentic Web Challenge asks for "the age of majority where they reside", which
+  // its documents never put as a number, so the 17- and 20-year-olds need a check.
+  P1: { harborline: E, northfield: N, riverton: N, lantern: E, agenticweb: E },
+  P2: { harborline: N, northfield: Q, riverton: E, lantern: E, agenticweb: Q },
+  P3: { harborline: N, northfield: E, riverton: N, lantern: E, agenticweb: N },
+  P4: { harborline: E, northfield: E, riverton: N, lantern: E, agenticweb: Q },
 };
 
 for (const [pid, row] of Object.entries(key)) {
@@ -56,6 +58,7 @@ test("deadlines convert to Seoul time", () => {
   assert.equal(seoul("northfield"), "2027-01-21 14:59 (Asia/Seoul)");
   assert.equal(seoul("riverton"), "2027-03-16 04:00 (Asia/Seoul)");
   assert.equal(seoul("lantern"), "2027-01-31 05:00 (Asia/Seoul)");
+  assert.equal(seoul("agenticweb"), "2027-01-12 01:00 (Asia/Seoul)");
 });
 
 test("every deadline offset matches its time zone", () => {
