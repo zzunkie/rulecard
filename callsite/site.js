@@ -1,5 +1,5 @@
 // Mounts the rules desk on a call's official page. Adapted from the agentify-website
-// template (templates/site.js). The page has no site actions, so it keeps the
+// template (templates/site.js). The page has only a read action (check_quote), so it keeps the
 // runtime's own confirmation dialog.
 
 export class AssistantMount {

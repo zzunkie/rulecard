@@ -155,6 +155,10 @@ for (const [slug, base] of Object.entries(config.calls)) {
   cpSync(src, dest, { recursive: true });
   cpSync(join(root, "runtime"), join(dest, "runtime"), { recursive: true });
   cpSync(join(root, "callsite", "site.js"), join(dest, "site.js"));
+  // check_quote, on the page and through the action bridge for partner sites.
+  for (const file of ["site-actions.js", "quote-check.js"]) cpSync(join(root, "callsite", file), join(dest, file));
+  mkdirSync(join(dest, "bridge"), { recursive: true });
+  cpSync(join(root, "callsite", "bridge-actions.js"), join(dest, "bridge", "bridge-actions.js"));
   cpSync(join(root, "callsite", "page.css"), join(dest, "page.css"));
   cpSync(join(root, "templates", "assistant.css"), join(dest, "assistant.css"));
   // A recorded answer from the live site, shown on the page without an AI key.

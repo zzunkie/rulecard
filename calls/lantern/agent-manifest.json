@@ -197,5 +197,13 @@
       "conflicts": [],
       "updated_at": "2026-11-30T00:00:00Z"
     }
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "check_quote"
+    ]
   }
 }

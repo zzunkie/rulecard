@@ -31,6 +31,7 @@ To deploy your own copy, add an environment to `sites.json`, then run `node tool
 ## How it is built
 
 - `lib/eligibility.js` decides eligibility in code from `rulecard.json` and the visitor's situation. Where the organizer's documents disagree and none governs, it evaluates each reading and returns `needs_check` when the verdicts differ.
+- `callsite/` holds each call page's script and its one site action, `check_quote`, which checks a sentence the agent wants to quote against the call's published documents word for word. Partner sites such as the desk reach the same read through the call site's action bridge (`bridge/bridge-actions.js`), so a Rulecard checks its quotes wherever it runs.
 - `lib/time.js` converts deadlines into the visitor's time zone and checks that each stated offset matches its zone.
 - `lib/draft.js` defines the draft the builder's assistant saves and checks its quotes, time zones and country codes.
 - `lib/rulecard-build.js` builds a Rulecard's agent network and manifest, and refuses a card whose quotes are not in its documents. `tools/assemble.mjs` runs the starter repository's `build_network.mjs` on every site, the Rulecards included.

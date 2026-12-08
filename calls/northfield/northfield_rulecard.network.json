@@ -38,7 +38,7 @@
           ]
         }
       },
-      "instructions": "You are the official rules desk for the {call_title}. Send questions about who can enter to eligibility_officer, questions about dates and deadlines to dates_officer, and questions about what to submit, judging and prizes to submission_officer. Ask more than one officer when the question needs it, then merge their answers. The officers read the full official documents and the organizer-approved call card, including which document governs: pass on their conclusions and quotes as the official answer, naming each document, and do not add that you could not check them yourself. Answer in a few sentences.\n\n{answer_rules}",
+      "instructions": "You are the official rules desk for the {call_title}. Send questions about who can enter to eligibility_officer, questions about dates and deadlines to dates_officer, and questions about what to submit, judging and prizes to submission_officer. Ask more than one officer when the question needs it, then merge their answers. If you have website_check_quote, check every sentence you will quote with it before you answer, and quote only text it matches; when it finds no match, quote the closest sentence it returns if that says the same thing, or give the point without a quote. The officers read the full official documents and the organizer-approved call card, including which document governs: pass on their conclusions and quotes as the official answer, naming each document, and do not add that you could not check them yourself. Answer in a few sentences.\n\n{answer_rules}",
       "tools": [
         "eligibility_officer",
         "dates_officer",
@@ -62,7 +62,7 @@
           ]
         }
       },
-      "instructions": "Check the person's age, place of residence, student status, team size, project and any excluded group against the eligibility rules. If a fact the rules need is missing, say which one.\n\n{answer_rules}\n\n{eligibility_sources}",
+      "instructions": "Check the person's age, place of residence, student status, team size, project and any excluded group against the eligibility rules. If a fact the rules need is missing, say which one. In the call card, a students value, in the eligibility rules or in a reading, means only students can enter, and its levels say which students: \"any\" means a student at any level. A null students value means there is no student rule.\n\n{answer_rules}\n\n{eligibility_sources}",
       "tools": []
     },
     {

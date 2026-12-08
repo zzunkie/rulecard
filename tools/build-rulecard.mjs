@@ -30,7 +30,8 @@ if (checkOnly) {
   console.log(`${slug}: ok`);
   process.exit(0);
 }
-const bundle = buildBundle(card, docs);
+// The call sites serve callsite/site-actions.js, so their Rulecards offer check_quote.
+const bundle = buildBundle(card, docs, { quoteCheck: true });
 writeFileSync(join(folder, `${bundle.name}.network.json`), JSON.stringify(bundle.network, null, 2) + "\n");
 writeFileSync(join(folder, "agent-manifest.json"), JSON.stringify(bundle.manifest, null, 2) + "\n");
 writeFileSync(join(folder, "links.json"), JSON.stringify(bundle.links, null, 2) + "\n");
