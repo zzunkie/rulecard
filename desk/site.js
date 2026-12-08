@@ -20,6 +20,7 @@ export class AssistantMount {
       AssistantMount.engine = booted.engine;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
+      AssistantMount.keepSiteReplies(booted.engine);
       // Without a key, and without this site's own router, the chat cannot answer yet.
       // This is the same test as the runtime's "API key required" badge in runtime/ui.js.
       const needsKey = !booted.engine.mockLLM && !booted.engine.publisherFundedLLM
@@ -57,6 +58,73 @@ export class AssistantMount {
     const decision = await answer;
     AssistantMount.keepFocusInChat();
     return decision;
+  }
+
+  // Each call's site answers the assistant in this browser, and the chat shows only the
+  // assistant's combined answer. Keep what each site replied and show it under that
+  // answer, so a visitor can check each verdict against the site's own reply.
+  static replies = [];
+
+  static keepSiteReplies(engine) {
+    const registry = engine.registry;
+    const set = registry.set.bind(registry);
+    registry.set = (origin, name, session) => {
+      const invoke = session.invoke.bind(session);
+      session.invoke = async (request, options) => {
+        const result = await invoke(request, options);
+        AssistantMount.replies.push({
+          base: session.base,
+          asked: request?.user_message?.text || "",
+          replied: typeof result === "string" ? result : result?.text || "",
+        });
+        return result;
+      };
+      return set(origin, name, session);
+    };
+    const msgs = document.querySelector("#ns-msgs");
+    if (!msgs) return;
+    new MutationObserver((records) => {
+      for (const node of records.flatMap((r) => [...r.addedNodes])) {
+        if (!(node instanceof HTMLElement) || !node.classList.contains("ns-msg")) continue;
+        if (node.classList.contains("user") && !node.classList.contains("ns-steering-message")) {
+          AssistantMount.replies = [];
+        } else if (node.classList.contains("bot") && !node.matches(".ns-consent, .ns-turn-status, .ns-linker") && AssistantMount.replies.length) {
+          node.append(AssistantMount.repliesElement(AssistantMount.replies));
+          AssistantMount.replies = [];
+        }
+      }
+    }).observe(msgs, { childList: true });
+  }
+
+  static repliesElement(replies) {
+    const box = document.createElement("details");
+    box.className = "site-replies";
+    const summary = document.createElement("summary");
+    summary.textContent = replies.length === 1 ? "What the call's site replied" : `What each of the ${replies.length} call sites replied`;
+    box.append(summary);
+    // In the table's order, not in the order the sites answered.
+    const callOf = (reply) => Desk.calls.findIndex((c) => new URL(c.url).host === new URL(reply.base).host);
+    const ordered = [...replies].sort((a, b) => (callOf(a) + 1 || Infinity) - (callOf(b) + 1 || Infinity));
+    for (const reply of ordered) {
+      const host = new URL(reply.base).host;
+      const call = Desk.calls[callOf(reply)];
+      const item = document.createElement("div");
+      item.className = "site-reply";
+      const head = document.createElement("p");
+      head.className = "site-reply-head";
+      const title = document.createElement("strong");
+      title.textContent = call?.title || host;
+      head.append(title, ` · ${host}`);
+      const asked = document.createElement("p");
+      asked.className = "site-reply-asked";
+      asked.textContent = `Asked: “${reply.asked.trim()}”`;
+      const text = document.createElement("p");
+      text.className = "site-reply-text";
+      text.textContent = reply.replied.replace(/\*\*(.+?)\*\*/g, "$1").trim();
+      item.append(head, asked, text);
+      box.append(item);
+    }
+    return box;
   }
 
   static focusConsentCard() {

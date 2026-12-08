@@ -181,4 +181,12 @@ cite { display: block; font-size: 12px; font-style: normal; color: var(--muted);
 .example-a th:nth-child(1) { width: 22%; }
 .example-a th:nth-child(2) { width: 22%; }
 .example-a th:nth-child(3) { width: auto; }
+.site-replies { margin: 10px 0 0; font-size: 14px; }
+.site-replies summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.site-reply { margin: 10px 0 0; padding: 8px 12px; border-left: 3px solid var(--line); }
+.site-reply p { margin: 0 0 6px; }
+.site-reply-head { color: var(--muted); }
+.site-reply-head strong { color: var(--fg); }
+.site-reply-asked { color: var(--muted); }
+.site-reply-text { white-space: pre-wrap; }
 #profile-note:empty { display: none; }
