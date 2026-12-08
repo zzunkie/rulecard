@@ -35,6 +35,8 @@ const countryName = (() => {
   return (code) => { try { return names.of(code); } catch { return code; } };
 })();
 
+const FIRST_EXAMPLE = "agenticweb";
+
 export const Builder = {
   docs: [], // [{id, title, text}] as edited on the page
   examples: {},
@@ -44,7 +46,8 @@ export const Builder = {
   choices: {},
 
   async start() {
-    Builder.docs = store.get(DOCS_KEY, null) || [{ id: "", title: "Official Rules", text: "" }];
+    const stored = store.get(DOCS_KEY, null);
+    Builder.docs = stored || [{ id: "", title: "Official Rules", text: "" }];
     const load = async (file) => { try { return await (await fetch(new URL(file, import.meta.url))).json(); } catch { return {}; } };
     Builder.examples = await load("examples.json");
     Builder.applicants = await load("applicants.json");
@@ -59,6 +62,18 @@ export const Builder = {
     document.querySelector("#ask-draft").addEventListener("click", Builder.askForDraft);
     document.querySelector("#download").addEventListener("click", Builder.download);
     document.querySelector("#slug").addEventListener("input", () => Builder.renderPublish());
+    // A first visit opens on this challenge's own documents and the draft the assistant saved for
+    // them, so the differences are the first thing on the page.
+    const first = Builder.examples[FIRST_EXAMPLE];
+    if (!stored && first?.recorded) {
+      Builder.docs = first.documents.map((d) => ({ ...d }));
+      Builder.renderDocs();
+      document.querySelector("#slug").value = FIRST_EXAMPLE;
+      Builder.loadRecorded(first.recorded, false);
+      const note = document.querySelector("#example-note");
+      note.textContent = `These are the differences the assistant found in the ${first.title}'s overview, rules and office hour Q&A, from the draft it saved. To make a Rulecard for your own call, paste its documents under Your documents below.`;
+      note.hidden = false;
+    }
   },
 
   // --- documents -------------------------------------------------------------------
@@ -81,6 +96,8 @@ export const Builder = {
 
   saveDocs() {
     store.set(DOCS_KEY, Builder.docs);
+    const note = document.querySelector("#example-note");
+    if (note) note.hidden = true;
     Builder.renderStale();
   },
 
@@ -105,13 +122,13 @@ export const Builder = {
 
   // A draft the assistant saved for an example in a live run goes through the same checks
   // as a new one, so the review and the download work without an AI key.
-  loadRecorded(recorded) {
+  loadRecorded(recorded, scroll = true) {
     const status = document.querySelector("#draft-status");
     const result = Builder.saveDraft(recorded.draft);
     if (!result.ok) { status.textContent = result.reason; return; }
     const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${recorded.recorded}T00:00:00Z`));
-    status.textContent = `This is the draft the assistant saved for this example on ${day} (${recorded.model}). Review it below, or ask the assistant to draft it again.`;
-    document.querySelector("#review").scrollIntoView({ behavior: "smooth", block: "start" });
+    status.textContent = `This is the draft the assistant saved for this example on ${day} (${recorded.model}). Its differences are under Differences and values at the top of the page; ask the assistant to draft it again if you change the documents.`;
+    if (scroll) document.querySelector("#review").scrollIntoView({ behavior: "smooth", block: "start" });
   },
 
   renderDocs() {
@@ -154,6 +171,7 @@ export const Builder = {
     Builder.choices = {};
     if (!document.querySelector("#slug").value) document.querySelector("#slug").value = slugOf(draft.call.title);
     Builder.renderReview();
+    document.querySelector("#draft-status").textContent = "The assistant saved a draft. Its differences are under Differences and values at the top of the page.";
     const conflicts = draft.conflicts || [];
     const settled = conflicts.filter((c) => draft.precedence && c.between.some((b) => b.doc === draft.precedence.doc)).length;
     return { ok: true, differences: conflicts.length, settled_by_the_documents: settled, for_the_organizer_to_decide: conflicts.length - settled };
