@@ -1,0 +1,361 @@
+{
+  "brand": "Teens in AI Global Challenge 2027 · Unofficial Rulecard",
+  "networks": [
+    {
+      "name": "teensinai_rulecard",
+      "front_man": "rules_desk",
+      "hocon": "./teensinai_rulecard.network.json",
+      "description": "Unofficial Rulecard for the Teens in AI Global Challenge 2027, made by an Open Agentic Web Challenge entrant (zzunkie): answers about eligibility, deadlines and what to submit, quoting the organizer's public documents.",
+      "tags": [
+        "rulecard",
+        "hackathon"
+      ],
+      "sample_queries": [
+        "Can an 18-year-old enter?",
+        "How long should the video be?",
+        "Do I need a working demo link?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This Rulecard calls no other site."
+  },
+  "agent_mcp": {
+    "protocol": "teensinai-rulecard-agent-mcp/v1",
+    "network": "teensinai_rulecard",
+    "front_man": "rules_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "linking": {
+    "protocol": "teensinai-rulecard-link/v1",
+    "exports": [
+      {
+        "network": "teensinai_rulecard",
+        "front_man": "rules_desk",
+        "aliases": [
+          "teensinai_rulecard",
+          "rules_desk"
+        ],
+        "url": "teensinai_rulecard"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "rulecard": {
+    "profile": "rulecard/0",
+    "card": "./rulecard.json",
+    "official_page": "https://teens-in-ai.devpost.com/",
+    "data": {
+      "schema": "rulecard/0",
+      "call": {
+        "slug": "teensinai",
+        "title": "Teens in AI Global Challenge 2027",
+        "organizer": "Teens in AI",
+        "kind": "hackathon",
+        "official_page": "https://teens-in-ai.devpost.com/",
+        "unofficial": {
+          "publisher": "an Open Agentic Web Challenge entrant (zzunkie)",
+          "kicker": "Unofficial Rulecard · Made from public Devpost pages",
+          "note": "Unofficial Rulecard made from the public Devpost pages by an Open Agentic Web Challenge entrant, not published or reviewed by Teens in AI. The Devpost pages do not say which text governs when they differ, so each difference stays open.",
+          "read_at": "2026-12-08",
+          "sources": [
+            {
+              "doc": "overview",
+              "title": "Overview",
+              "url": "https://teens-in-ai.devpost.com/",
+              "part": "including \"What to Submit\""
+            },
+            {
+              "doc": "rules",
+              "title": "Rules",
+              "url": "https://teens-in-ai.devpost.com/rules"
+            }
+          ]
+        },
+        "sample_queries": [
+          "Can an 18-year-old enter?",
+          "How long should the video be?",
+          "Do I need a working demo link?"
+        ]
+      },
+      "documents": [
+        {
+          "id": "overview",
+          "title": "Overview",
+          "file": "docs/overview.md"
+        },
+        {
+          "id": "rules",
+          "title": "Rules",
+          "file": "docs/rules.md"
+        }
+      ],
+      "precedence": null,
+      "deadlines": [
+        {
+          "id": "submission_opens",
+          "label": "Submissions open",
+          "at": "2026-11-15T11:00:00+05:00",
+          "tz": "Asia/Karachi",
+          "source": {
+            "doc": "overview",
+            "quote": "Submissions open: Nov 15, 2026 @ 11:00am PKT"
+          }
+        },
+        {
+          "id": "submission",
+          "label": "Submission deadline",
+          "at": "2027-02-15T23:45:00+05:00",
+          "tz": "Asia/Karachi",
+          "source": {
+            "doc": "overview",
+            "quote": "Deadline: Feb 15, 2027 @ 11:45pm PKT"
+          }
+        }
+      ],
+      "eligibility": {
+        "min_age": 13,
+        "max_age": null,
+        "age_on": "entry",
+        "guardian_consent_under": null,
+        "countries": {
+          "mode": "all_except",
+          "list": [
+            "BR",
+            "RU",
+            "CU",
+            "IR",
+            "KP"
+          ],
+          "subregions_excluded": [
+            "CA-QC",
+            "UA-43"
+          ],
+          "region_names": {
+            "CA-QC": "Quebec",
+            "UA-43": "Crimea"
+          }
+        },
+        "students": {
+          "levels": [
+            "any"
+          ]
+        },
+        "team_size": {
+          "min": 1,
+          "max": 5
+        },
+        "new_projects_only": false,
+        "excluded_groups": [
+          "Companies and professional organizations"
+        ],
+        "sources": {
+          "age": {
+            "doc": "overview",
+            "quote": "Ages 13+ only"
+          },
+          "countries": {
+            "doc": "overview",
+            "quote": "All countries/territories, excluding standard exceptions: Brazil, Crimea, Cuba, Iran, North Korea, Quebec, Russia"
+          },
+          "students": {
+            "doc": "overview",
+            "quote": "Students only"
+          },
+          "team_size": {
+            "doc": "overview",
+            "quote": "You can compete solo or in a team of 1 to 5 members."
+          },
+          "excluded_groups": {
+            "doc": "overview",
+            "quote": "Companies/professional organizations excluded from participation"
+          }
+        }
+      },
+      "submission": [
+        {
+          "id": "registration",
+          "level": "must",
+          "label": "Registration form for every participant",
+          "detail": "required to be eligible for prizes",
+          "sources": [
+            {
+              "doc": "overview",
+              "quote": "To be eligible for prizes, all participants are required to register through this form"
+            }
+          ]
+        },
+        {
+          "id": "description",
+          "level": "must",
+          "label": "Project title and description",
+          "detail": "what the project does, the problem it solves and how it works",
+          "sources": [
+            {
+              "doc": "overview",
+              "quote": "Project Title & Description: A clear, concise overview of what your project does, the problem it solves, and how it works."
+            }
+          ]
+        },
+        {
+          "id": "tools",
+          "level": "must",
+          "label": "Technologies and tools used",
+          "detail": "languages, frameworks, APIs and AI models",
+          "sources": [
+            {
+              "doc": "overview",
+              "quote": "Technologies & Tools Used: A list of programming languages, frameworks, APIs, and AI models utilized."
+            }
+          ]
+        },
+        {
+          "id": "repo",
+          "level": "must",
+          "label": "Public GitHub repository",
+          "detail": "set to public so judges can view the code",
+          "sources": [
+            {
+              "doc": "overview",
+              "quote": "Public GitHub Repository: A link to your open-source code repository containing clean, documented code."
+            },
+            {
+              "doc": "overview",
+              "quote": "Make sure your GitHub repository is set to Public so judges can view your code."
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "level": "must",
+          "label": "Video presentation, 2 to 5 minutes",
+          "detail": "explaining the project, its core features and the user experience",
+          "sources": [
+            {
+              "doc": "overview",
+              "quote": "Video Presentation: A 2 to 5-minute video demonstration explaining your project, showcasing its core features, and walking through the user experience."
+            }
+          ]
+        },
+        {
+          "id": "demo_link",
+          "level": "must",
+          "label": "Working demo link",
+          "detail": "listed among the required materials in the Rules; the overview's submission list does not include it",
+          "sources": [
+            {
+              "doc": "rules",
+              "quote": "On-Time Delivery: All required materials (project description, public GitHub repository, working demo link, and presentation video) must be submitted via Devpost no later than February 15, 2027."
+            }
+          ]
+        },
+        {
+          "id": "team_name",
+          "level": "must",
+          "label": "Team name",
+          "detail": "",
+          "sources": [
+            {
+              "doc": "overview",
+              "quote": "Team Name: The registered name of your team."
+            }
+          ]
+        },
+        {
+          "id": "ai_core",
+          "level": "must",
+          "label": "AI as a core component of the project",
+          "detail": "",
+          "sources": [
+            {
+              "doc": "rules",
+              "quote": "Mandatory AI Integration: Every submitted project must utilize artificial intelligence technologies as a core component of its functionality"
+            }
+          ]
+        }
+      ],
+      "conflicts": [
+        {
+          "item": "upper age limit",
+          "field": "eligibility",
+          "between": [
+            {
+              "doc": "overview",
+              "quote": "Ages 13+ only"
+            },
+            {
+              "doc": "rules",
+              "quote": "Age Limit: Participation is strictly restricted to individuals under 18 years of age at the time of entry."
+            }
+          ],
+          "readings": [
+            {
+              "doc": "overview",
+              "set": {
+                "min_age": 13,
+                "max_age": null
+              },
+              "quote": "Ages 13+ only"
+            },
+            {
+              "doc": "rules",
+              "set": {
+                "min_age": 13,
+                "max_age": 17,
+                "age_on": "entry"
+              },
+              "quote": "Age Limit: Participation is strictly restricted to individuals under 18 years of age at the time of entry."
+            }
+          ],
+          "resolution": null,
+          "status": "open"
+        },
+        {
+          "item": "working demo link",
+          "field": "submission",
+          "between": [
+            {
+              "doc": "overview",
+              "quote": "To successfully complete your submission on Devpost, ensure your project entry includes the following items:"
+            },
+            {
+              "doc": "rules",
+              "quote": "On-Time Delivery: All required materials (project description, public GitHub repository, working demo link, and presentation video) must be submitted via Devpost no later than February 15, 2027."
+            }
+          ],
+          "resolution": null,
+          "status": "open"
+        }
+      ],
+      "updated_at": "2026-12-08"
+    }
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "check_quote"
+    ]
+  }
+}

@@ -123,7 +123,7 @@ export const Desk = {
     const examples = await Desk.fillExamples();
     // A first visit shows the applicant in the recorded answer, so the table and the
     // answer below it read the same situation.
-    const first = examples?.P5 || examples?.P2;
+    const first = examples?.P6 || examples?.P2;
     if (!stored && first) Desk.showExample(first);
     Desk.render();
     // The listed calls are read at once: their Rulecards are public files.

@@ -1,4 +1,5 @@
-// The 16-cell answer key from design/fictional-calls.md, plus deadline conversion.
+// The answer key for the fictional calls (design/fictional-calls.md) and the real calls' unofficial
+// Rulecards, plus deadline conversion.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -9,16 +10,18 @@ const load = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8")
 const profiles = load("../desk/examples.json");
 // Example applicants give a birth date, so ages are computed for a fixed day of entry.
 const CTX = { today: "2026-12-01T00:00:00Z" };
-const cards = Object.fromEntries(["harborline", "northfield", "riverton", "lantern", "agenticweb"].map((s) => [s, load(`../calls/${s}/rulecard.json`)]));
+const cards = Object.fromEntries(["harborline", "northfield", "riverton", "lantern", "agenticweb", "hackout", "teensinai"].map((s) => [s, load(`../calls/${s}/rulecard.json`)]));
 
 const E = "eligible", N = "not_eligible", Q = "needs_check";
 const key = {
   // The Open Agentic Web Challenge asks for "the age of majority where they reside", which
   // its documents never put as a number, so the 17- and 20-year-olds need a check.
-  P1: { harborline: E, northfield: N, riverton: N, lantern: E, agenticweb: E },
-  P2: { harborline: N, northfield: Q, riverton: E, lantern: E, agenticweb: Q },
-  P3: { harborline: N, northfield: E, riverton: N, lantern: E, agenticweb: N },
-  P4: { harborline: E, northfield: E, riverton: N, lantern: E, agenticweb: Q },
+  // HackOut! takes high school students aged 13 to 18 in teams of 2 to 4. Teens in AI's
+  // overview says "Ages 13+ only" and its rules say under 18, so the 20-year-old needs a check.
+  P1: { harborline: E, northfield: N, riverton: N, lantern: E, agenticweb: E, hackout: N, teensinai: N },
+  P2: { harborline: N, northfield: Q, riverton: E, lantern: E, agenticweb: Q, hackout: E, teensinai: E },
+  P3: { harborline: N, northfield: E, riverton: N, lantern: E, agenticweb: N, hackout: N, teensinai: N },
+  P4: { harborline: E, northfield: E, riverton: N, lantern: E, agenticweb: Q, hackout: N, teensinai: Q },
 };
 
 for (const [pid, row] of Object.entries(key)) {
@@ -59,6 +62,8 @@ test("deadlines convert to Seoul time", () => {
   assert.equal(seoul("riverton"), "2027-03-16 04:00 (Asia/Seoul)");
   assert.equal(seoul("lantern"), "2027-01-31 05:00 (Asia/Seoul)");
   assert.equal(seoul("agenticweb"), "2027-01-12 01:00 (Asia/Seoul)");
+  assert.equal(seoul("hackout"), "2027-02-01 13:59 (Asia/Seoul)");
+  assert.equal(seoul("teensinai"), "2027-02-16 03:45 (Asia/Seoul)");
 });
 
 test("every deadline offset matches its time zone", () => {

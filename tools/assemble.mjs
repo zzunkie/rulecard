@@ -115,7 +115,7 @@ ${recorded || ""}
   </head>
   <body>
     <header class="top">
-      <p class="kicker">${unofficial ? "Unofficial Rulecard · Made by an entrant" : `Fictional example call · ${escapeHtml(card.call.organizer)}`}</p>
+      <p class="kicker">${unofficial ? escapeHtml(unofficial.kicker || "Unofficial Rulecard · Made by an entrant") : `Fictional example call · ${escapeHtml(card.call.organizer)}`}</p>
       <h1>${escapeHtml(card.call.title)}</h1>
       ${when ? `<p class="deadline">${escapeHtml(deadline.label || "Deadline")}: ${escapeHtml(when)}</p>` : ""}
       ${unofficial ? `<p class="unofficial">Made by ${escapeHtml(unofficial.publisher)} from the public Devpost pages on ${escapeHtml(readDay)}; not published or reviewed by ${escapeHtml(card.call.organizer)}. Official challenge page: <a href="${escapeHtml(card.call.official_page)}" target="_blank" rel="noopener">${escapeHtml(new URL(card.call.official_page).host)}</a>.</p>` : ""}

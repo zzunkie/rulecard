@@ -1,0 +1,411 @@
+{
+  "brand": "HackOut! 2027 · Unofficial Rulecard",
+  "networks": [
+    {
+      "name": "hackout_rulecard",
+      "front_man": "rules_desk",
+      "hocon": "./hackout_rulecard.network.json",
+      "description": "Unofficial Rulecard for the HackOut! 2027, made by an Open Agentic Web Challenge entrant (zzunkie): answers about eligibility, deadlines and what to submit, quoting the organizer's public documents.",
+      "tags": [
+        "rulecard",
+        "hackathon"
+      ],
+      "sample_queries": [
+        "Can a team of five enter?",
+        "When does registration close?",
+        "Can I enter if I graduate in December?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This Rulecard calls no other site."
+  },
+  "agent_mcp": {
+    "protocol": "hackout-rulecard-agent-mcp/v1",
+    "network": "hackout_rulecard",
+    "front_man": "rules_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "linking": {
+    "protocol": "hackout-rulecard-link/v1",
+    "exports": [
+      {
+        "network": "hackout_rulecard",
+        "front_man": "rules_desk",
+        "aliases": [
+          "hackout_rulecard",
+          "rules_desk"
+        ],
+        "url": "hackout_rulecard"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "rulecard": {
+    "profile": "rulecard/0",
+    "card": "./rulecard.json",
+    "official_page": "https://hackout-branchout.devpost.com/",
+    "data": {
+      "schema": "rulecard/0",
+      "call": {
+        "slug": "hackout",
+        "title": "HackOut! 2027",
+        "organizer": "BranchOut! Veritas Education Leaders",
+        "kind": "hackathon",
+        "official_page": "https://hackout-branchout.devpost.com/",
+        "unofficial": {
+          "publisher": "an Open Agentic Web Challenge entrant (zzunkie)",
+          "kicker": "Unofficial Rulecard · Made from public Devpost pages",
+          "note": "Unofficial Rulecard made from the public Devpost pages by an Open Agentic Web Challenge entrant, not published or reviewed by BranchOut! Veritas Education Leaders. The Devpost pages do not say which text governs when they differ, so each difference stays open.",
+          "read_at": "2026-12-08",
+          "sources": [
+            {
+              "doc": "overview",
+              "title": "Overview",
+              "url": "https://hackout-branchout.devpost.com/",
+              "part": "including \"What to Submit\""
+            },
+            {
+              "doc": "rules",
+              "title": "Rules",
+              "url": "https://hackout-branchout.devpost.com/rules"
+            }
+          ]
+        },
+        "sample_queries": [
+          "Can a team of five enter?",
+          "When does registration close?",
+          "Can I enter if I graduate in December?"
+        ]
+      },
+      "documents": [
+        {
+          "id": "overview",
+          "title": "Overview",
+          "file": "docs/overview.md"
+        },
+        {
+          "id": "rules",
+          "title": "Rules",
+          "file": "docs/rules.md"
+        }
+      ],
+      "precedence": null,
+      "deadlines": [
+        {
+          "id": "registration_closes",
+          "label": "Registration closes",
+          "at": "2027-01-01T00:00:00-05:00",
+          "tz": "America/New_York",
+          "source": {
+            "doc": "rules",
+            "quote": "Registration period: November 1, 2026, through January 1, 2027, at 12:00 AM EST"
+          }
+        },
+        {
+          "id": "submission_opens",
+          "label": "Submission period opens",
+          "at": "2027-01-01T00:00:00-05:00",
+          "tz": "America/New_York",
+          "source": {
+            "doc": "rules",
+            "quote": "Submission period: January 1, 2027, at 12:00 AM EST through January 31, 2027, at 11:59 PM EST"
+          }
+        },
+        {
+          "id": "submission",
+          "label": "Submission deadline",
+          "at": "2027-01-31T23:59:00-05:00",
+          "tz": "America/New_York",
+          "source": {
+            "doc": "rules",
+            "quote": "Submission period: January 1, 2027, at 12:00 AM EST through January 31, 2027, at 11:59 PM EST"
+          }
+        }
+      ],
+      "eligibility": {
+        "min_age": 13,
+        "max_age": 18,
+        "age_on": "entry",
+        "guardian_consent_under": 18,
+        "countries": {
+          "mode": "all_except",
+          "list": [
+            "BR",
+            "RU",
+            "CU",
+            "IR",
+            "KP"
+          ],
+          "subregions_excluded": [
+            "CA-QC",
+            "UA-43"
+          ],
+          "region_names": {
+            "CA-QC": "Quebec",
+            "UA-43": "Crimea"
+          }
+        },
+        "students": {
+          "levels": [
+            "high_school",
+            "high_school_senior"
+          ]
+        },
+        "team_size": {
+          "min": 2,
+          "max": 4
+        },
+        "new_projects_only": true,
+        "excluded_groups": [
+          "Organizers, judges and their immediate family members, who may not compete for prizes",
+          "Companies and professional organizations"
+        ],
+        "sources": {
+          "age": {
+            "doc": "rules",
+            "quote": "Be between 13 and 18 years old at the time of registration"
+          },
+          "guardian": {
+            "doc": "rules",
+            "quote": "If under 18, or a minor where they live, have a parent, legal guardian, or caregiver complete the consent section of the registration form"
+          },
+          "countries": {
+            "doc": "overview",
+            "quote": "All countries/territories, excluding standard exceptions: Brazil, Crimea, Cuba, Iran, North Korea, Quebec, Russia"
+          },
+          "students": {
+            "doc": "rules",
+            "quote": "Be enrolled in high school, grades 9 through 12, at registration and through January 31, 2027."
+          },
+          "team_size": {
+            "doc": "rules",
+            "quote": "Teams must have 2 to 4 members."
+          },
+          "new_projects": {
+            "doc": "rules",
+            "quote": "Projects that existed before the event are not eligible."
+          },
+          "excluded_groups": {
+            "doc": "rules",
+            "quote": "Organizers, judges, and their immediate family members may not compete for prizes."
+          }
+        }
+      },
+      "submission": [
+        {
+          "id": "registration_form",
+          "level": "must",
+          "label": "BranchOut! registration form for every member",
+          "detail": "completed before hacking begins on January 1; under 18, a parent, legal guardian or caregiver completes the consent section",
+          "sources": [
+            {
+              "doc": "rules",
+              "quote": "Register on Devpost and complete the BranchOut! registration form prior to hacking."
+            }
+          ]
+        },
+        {
+          "id": "title",
+          "level": "must",
+          "label": "Project title and tagline",
+          "detail": "",
+          "sources": [
+            {
+              "doc": "overview",
+              "quote": "Project title and tagline."
+            }
+          ]
+        },
+        {
+          "id": "description",
+          "level": "must",
+          "label": "Written description",
+          "detail": "the problem and who it affects, how the solution works, how it was built, the challenges and what comes next",
+          "sources": [
+            {
+              "doc": "overview",
+              "quote": "Written description covering the problem and who it affects, how your solution works, how you built it, the challenges you faced, and what you would do next."
+            }
+          ]
+        },
+        {
+          "id": "category",
+          "level": "must",
+          "label": "One HackOut! category",
+          "detail": "Finance, Biomedical, Sustainability, Lifestyle or Quantum",
+          "sources": [
+            {
+              "doc": "overview",
+              "quote": "Category: the one HackOut! category your project primarily addresses."
+            }
+          ]
+        },
+        {
+          "id": "source",
+          "level": "must",
+          "label": "Source code or project files",
+          "detail": "a public repository or shared folder that judges can open without requesting access",
+          "sources": [
+            {
+              "doc": "overview",
+              "quote": "Source code or project files: a link to a public repository (for example, GitHub) or a shared folder that judges can open without requesting access."
+            }
+          ]
+        },
+        {
+          "id": "video",
+          "level": "must",
+          "label": "Demo video up to 3 minutes",
+          "detail": "on YouTube or Vimeo, public or unlisted, showing the project working and the problem it solves",
+          "sources": [
+            {
+              "doc": "overview",
+              "quote": "Demo video (required): up to 3 minutes, uploaded to YouTube or Vimeo as public or unlisted, showing your project working and explaining the problem it solves."
+            }
+          ]
+        },
+        {
+          "id": "demo_link",
+          "level": "should",
+          "label": "Working demo link",
+          "detail": "strongly encouraged",
+          "sources": [
+            {
+              "doc": "rules",
+              "quote": "A working demo link is strongly encouraged."
+            }
+          ]
+        },
+        {
+          "id": "members",
+          "level": "must",
+          "label": "Every team member and their registration emails",
+          "detail": "each member added to the Devpost submission, with the email used on the BranchOut! registration form",
+          "sources": [
+            {
+              "doc": "overview",
+              "quote": "Team members: every member added to the Devpost submission."
+            },
+            {
+              "doc": "overview",
+              "quote": "Registration check: the email address each member used on the BranchOut! registration form."
+            }
+          ]
+        },
+        {
+          "id": "credits",
+          "level": "must",
+          "label": "Credits for third-party resources and AI tools",
+          "detail": "libraries, APIs, datasets and assets, and which AI tools were used and what for",
+          "sources": [
+            {
+              "doc": "overview",
+              "quote": "Credits: third-party libraries, APIs, datasets, and assets you used, and the AI tools you used and what for."
+            }
+          ]
+        }
+      ],
+      "conflicts": [
+        {
+          "item": "when submissions open",
+          "field": "deadlines",
+          "between": [
+            {
+              "doc": "overview",
+              "quote": "Submissions open: Nov 3, 2026 @ 12:00am EST"
+            },
+            {
+              "doc": "rules",
+              "quote": "Submission period: January 1, 2027, at 12:00 AM EST through January 31, 2027, at 11:59 PM EST"
+            }
+          ],
+          "resolution": null,
+          "status": "open"
+        },
+        {
+          "item": "where entrants may live",
+          "field": "eligibility",
+          "between": [
+            {
+              "doc": "overview",
+              "quote": "All countries/territories, excluding standard exceptions: Brazil, Crimea, Cuba, Iran, North Korea, Quebec, Russia"
+            },
+            {
+              "doc": "rules",
+              "quote": "Students from any country may participate where the law allows. Residents of countries or regions subject to U.S. sanctions, and anyone participation would be unlawful for, are not eligible."
+            }
+          ],
+          "readings": [
+            {
+              "doc": "overview",
+              "set": {
+                "countries": {
+                  "mode": "all_except",
+                  "list": [
+                    "BR",
+                    "RU",
+                    "CU",
+                    "IR",
+                    "KP"
+                  ],
+                  "subregions_excluded": [
+                    "CA-QC",
+                    "UA-43"
+                  ],
+                  "region_names": {
+                    "CA-QC": "Quebec",
+                    "UA-43": "Crimea"
+                  }
+                }
+              },
+              "quote": "All countries/territories, excluding standard exceptions: Brazil, Crimea, Cuba, Iran, North Korea, Quebec, Russia"
+            },
+            {
+              "doc": "rules",
+              "set": {
+                "countries": {
+                  "mode": "all",
+                  "list": [],
+                  "also_excluded": "residents of countries or regions subject to U.S. sanctions, and anyone participation would be unlawful for"
+                }
+              },
+              "quote": "Students from any country may participate where the law allows. Residents of countries or regions subject to U.S. sanctions, and anyone participation would be unlawful for, are not eligible."
+            }
+          ],
+          "resolution": null,
+          "status": "open"
+        }
+      ],
+      "updated_at": "2026-12-08"
+    }
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "check_quote"
+    ]
+  }
+}

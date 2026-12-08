@@ -17,7 +17,7 @@ class SiteActions {
   static getCallsAction() {
     return {
       name: "get_calls",
-      description: "Read the calls listed on this page: each call's title, organizer, Rulecard tool name, official page and official dates. Call it before asking a Rulecard, to know which tool belongs to which call.",
+      description: "Read the calls listed on this page: each call's title, organizer, who made its Rulecard, Rulecard tool name, official page and official dates. Call it before asking a Rulecard, to know which tool belongs to which call.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: SiteActions.getCalls,
@@ -31,6 +31,7 @@ class SiteActions {
         return {
           title: card?.call.title || call.title,
           organizer: card?.call.organizer || null,
+          rulecard_by: card ? (card.call.unofficial ? `${card.call.unofficial.publisher}, not the organizer` : "the organizer") : null,
           rulecard_tool: call.slot || call.url.split("/").pop(),
           rulecard_url: call.url,
           official_page: call.data?.official || null,

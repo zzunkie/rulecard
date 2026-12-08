@@ -1,4 +1,13 @@
 {
+  "P6": {
+    "label": "High school senior in Germany, 18, team of 3, new project",
+    "birth_date": "2008-03-10",
+    "country": "DE",
+    "student_level": "high_school_senior",
+    "team_size": 3,
+    "project": "new",
+    "affiliated": "no"
+  },
   "P5": {
     "label": "Team of 5 in Quebec, one member 17, not students, new project",
     "birth_date": "2009-06-15",

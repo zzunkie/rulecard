@@ -3,6 +3,8 @@
 cd "$(dirname "$0")/.." || exit 1
 node scripts/serve_site.mjs dist/local/desk --host 127.0.0.1 --port 8100 &
 node scripts/serve_site.mjs dist/local/agenticweb --host 127.0.0.1 --port 8114 &
+node scripts/serve_site.mjs dist/local/hackout --host 127.0.0.1 --port 8115 &
+node scripts/serve_site.mjs dist/local/teensinai --host 127.0.0.1 --port 8116 &
 node scripts/serve_site.mjs dist/local/harborline --host 127.0.0.1 --port 8101 &
 node scripts/serve_site.mjs dist/local/northfield --host 127.0.0.1 --port 8102 &
 node scripts/serve_site.mjs dist/local/riverton --host 127.0.0.1 --port 8103 &

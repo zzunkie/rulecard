@@ -5,6 +5,8 @@
     "router": "http://127.0.0.1:8113/api/v1",
     "calls": {
       "agenticweb": "http://127.0.0.1:8114/",
+      "hackout": "http://127.0.0.1:8115/",
+      "teensinai": "http://127.0.0.1:8116/",
       "harborline": "http://127.0.0.1:8101/",
       "lantern": "http://127.0.0.1:8104/",
       "northfield": "http://127.0.0.1:8102/",
@@ -21,9 +23,9 @@
     },
     "desk_calls": [
       "agenticweb",
-      "harborline",
-      "lantern",
-      "northfield"
+      "hackout",
+      "teensinai",
+      "harborline"
     ]
   },
   "prod": {
@@ -33,6 +35,8 @@
     "lab": "https://rulecard-lab.vercel.app/",
     "calls": {
       "agenticweb": "https://rulecard-agenticweb.vercel.app/",
+      "hackout": "https://rulecard-hackout.vercel.app/",
+      "teensinai": "https://rulecard-teensinai.vercel.app/",
       "harborline": "https://rulecard-harborline.vercel.app/",
       "lantern": "https://rulecard-lantern.vercel.app/",
       "northfield": "https://rulecard-northfield.vercel.app/",
@@ -48,9 +52,9 @@
     },
     "desk_calls": [
       "agenticweb",
-      "harborline",
-      "lantern",
-      "northfield"
+      "hackout",
+      "teensinai",
+      "harborline"
     ]
   }
 }

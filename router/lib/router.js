@@ -24,6 +24,8 @@ const SITE_ORIGINS = [
   "https://rulecard-riverton.vercel.app",
   "https://rulecard-lantern.vercel.app",
   "https://rulecard-agenticweb.vercel.app",
+  "https://rulecard-hackout.vercel.app",
+  "https://rulecard-teensinai.vercel.app",
 ];
 
 const USE_YOUR_KEY = "or add your own key in ⚙ AI model settings";
