@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Rulecard Desk</title>
-    <meta name="description" content="Check several calls for entries against your own situation, from each organizer's official Rulecard.">
+    <meta name="description" content="Check several calls for entries against your own situation, from each call's Rulecard.">
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="assistant.css">
@@ -14,7 +14,7 @@
   <body>
     <header class="top">
       <h1>Rulecard Desk</h1>
-      <p class="lede">Compare hackathons, grants and challenges in one table, with eligibility, deadlines in your time zone and submission rules quoted from each organizer's official Rulecard.</p>
+      <p class="lede">Compare hackathons, grants and challenges in one table, with eligibility, deadlines in your time zone and submission rules quoted from each call's Rulecard.</p>
     </header>
 
     <main class="layout">
@@ -92,26 +92,28 @@
           <p class="note">To try it, add <code>https://rulecard-fernhill.vercel.app/</code>, a call published from Rulecard Builder's download.</p>
           <p id="add-status" class="note" role="status"></p>
         </form>
-        <p class="note">The Open Agentic Web Challenge row comes from an unofficial Rulecard we made from the challenge's public Devpost pages. The other four calls are fictional examples, each published on its own site.</p>
+        <p class="note">The Open Agentic Web Challenge row comes from an unofficial Rulecard built from its public Devpost pages, not published by Cognizant; the other four rows are fictional example calls. All five run on their own sites.</p>
       </section>
 
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-        <h2 id="assistant-heading">Ask the organizers' Rulecards</h2>
+        <h2 id="assistant-heading">Ask each call's Rulecard</h2>
         <p>For questions the table does not answer, the assistant asks each call's Rulecard after you approve each request.</p>
         <p class="assistant-note">The assistant reads your situation from the form when a question needs it. It uses Claude Haiku 5.5 by default with no API key needed, or the model you choose in AI model settings below.</p>
         <details class="example-answer" open>
-          <summary>A recorded answer from the four call sites</summary>
-          <p class="note">Asked on 7 December 2026 with claude-haiku-5-5, with the form above set to the same situation (17, Quebec, team of 5). The visitor agreed to four requests, one to each call's own site: rulecard-harborline.vercel.app, rulecard-northfield.vercel.app, rulecard-riverton.vercel.app and rulecard-lantern.vercel.app.</p>
+          <summary>A recorded answer from four call sites</summary>
+          <p class="note">Asked on 8 December 2026 on the default model (claude-haiku-5-5), with the form above set to the same situation (17, Quebec, team of 5, not a student, new project). The visitor agreed to four requests, one to each call's own site: rulecard-lantern.vercel.app, rulecard-agenticweb.vercel.app, rulecard-harborline.vercel.app and rulecard-northfield.vercel.app.</p>
           <p class="example-q">“We are a team of 5. One of us is 17 and lives in Quebec. Which calls can we enter?”</p>
           <div class="example-a">
-            <p>Based on the four Rulecards, only the <strong>Lantern Indie Game Jam</strong> clearly allows your team as described. The other three either bar it or leave it unsettled.</p>
-            <div class="table-wrap"><table><thead><tr><th scope="col">Call</th><th scope="col">Can your team enter?</th><th scope="col">Why</th></tr></thead><tbody>
-              <tr><td><strong>Lantern Indie Game Jam</strong></td><td><strong>Yes</strong>, with one condition</td><td>Teams of up to five are allowed, and Quebec is eligible. The 17-year-old needs a parent or guardian's consent: "Participants under 18 need a parent or guardian's consent." The Rulecard does not say how consent must be documented.</td></tr>
-              <tr><td><strong>Harborline Climate Hack</strong></td><td><strong>No</strong></td><td>Teams are limited to four: "teams of up to four (4) such individuals." Entrants must be 18 or older: "at least 18 years old at the time of entry." The Hackathon is also "not open to residents of... the Canadian province of Quebec." Turning 18 would fix only the age issue.</td></tr>
-              <tr><td><strong>Riverton Open Data Challenge</strong></td><td><strong>No</strong>, as described</td><td>Teams can have up to five members, but "every member must meet these conditions," and "Entrants must reside in the State of Colorado." The Quebec member cannot enter. Replacing that member would be needed.</td></tr>
-              <tr><td><strong>Northfield Student Builder Grant</strong></td><td><strong>Unsettled</strong></td><td>Teams have no size limit, so five is allowed. But the Regulations require entrants to be "currently enrolled undergraduate students... aged 18 or older on the closing date," and "Every team member must meet rule 1." The Guide and FAQ suggest a wider range, so the documents conflict. Ask Northfield University which document governs on age and student status.</td></tr>
+            <p>I checked four of the five calls. Riverton Open Data Challenge was not checked, because a question can only ask four Rulecards at once. Each call's Rulecard answered for your situation: a team of 5, one member aged 17 living in Quebec, a new project, no student status, and no organizer or sponsor link.</p>
+            <div class="table-wrap"><table><thead><tr><th scope="col">Call</th><th scope="col">Can your team enter?</th><th scope="col">Why (from the call's rules)</th></tr></thead><tbody>
+              <tr><td><strong>Lantern Indie Game Jam</strong></td><td><strong>Yes</strong>, if the 17-year-old has a parent or guardian's consent</td><td>The rules say "Anyone aged 13 or older may join, from any country," and "Participants under 18 need a parent or guardian's consent." They also say "Work alone or in a team of one to five people."</td></tr>
+              <tr><td><strong>Open Agentic Web Challenge</strong></td><td><strong>No</strong></td><td>Section 3 excludes residents of Quebec. It also requires entrants to be "at least the age of majority where they reside."</td></tr>
+              <tr><td><strong>Harborline Climate Hack</strong></td><td><strong>No</strong></td><td>The rules say the Hackathon "is not open to residents of... the Canadian province of Quebec," and that it is "open to individuals who are at least 18 years old." They also allow teams of "up to four (4)," so a team of 5 is too large.</td></tr>
+              <tr><td><strong>Northfield Student Builder Grant</strong></td><td><strong>No</strong>, as described</td><td>Every member must be a "currently enrolled undergraduate student," and your team has no student status. The age rules also conflict: the guide says "Ages 16 to 24," but the regulations say "aged 18 or older on the closing date."</td></tr>
             </tbody></table></div>
-            <p>Official pages: Lantern https://rulecard-lantern.vercel.app/, Harborline https://rulecard-harborline.vercel.app/, Riverton https://rulecard-riverton.vercel.app/, Northfield https://rulecard-northfield.vercel.app/</p>
+            <p>Riverton Open Data Challenge: not checked. You can ask me about it next.</p>
+            <p>Open questions for the organizers: Lantern, how parent or guardian consent must be given or proven. Harborline and Agentic Web, whether a team can enter after removing the Quebec member; the rules do not say. Northfield, which age rule applies, and whether the student requirement applies.</p>
+            <p>Official pages: Lantern https://rulecard-lantern.vercel.app/, Open Agentic Web Challenge https://cognizant-agenticweb.devpost.com/, Harborline https://rulecard-harborline.vercel.app/, Northfield https://rulecard-northfield.vercel.app/</p>
           </div>
         </details>
         <p id="assistant-status" role="status">Loading the assistant…</p>

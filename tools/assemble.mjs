@@ -83,9 +83,24 @@ function officialPage(card, networkUrl, network, recorded) {
   const docs = pageOrder.map((d) => {
     const text = readFileSync(join(root, "calls", card.call.slug, d.file), "utf8");
     const src = sourceOf(d.id);
-    const from = src ? `<p class="source">${src.part ? `${escapeHtml(src.part)}, copied` : "Copied"} from <a href="${escapeHtml(src.url)}" target="_blank" rel="noopener">${escapeHtml(src.title)}</a> on Devpost, read ${escapeHtml(readDay)}.</p>\n` : "";
+    const from = src ? `<p class="source">Copied from <a href="${escapeHtml(src.url)}" target="_blank" rel="noopener">${escapeHtml(src.title)}</a> on Devpost${src.part ? ` (${escapeHtml(src.part)})` : ""}, read ${escapeHtml(readDay)}.</p>\n` : "";
     return `<section class="doc" id="doc-${escapeHtml(d.id)}"><h2>${escapeHtml(d.title)}</h2>\n${from}${markdown(text, { dropTitle: true })}\n</section>`;
   }).join("\n");
+  // An unofficial Rulecard's page exists to be asked, so its assistant comes before the copied documents.
+  const assistantSection = `      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask the ${unofficial ? "unofficial " : ""}${escapeHtml(card.call.title)} rules desk</h2>
+        <p class="assistant-note">The assistant uses Claude Haiku 5.5 by default with no API key needed, or the model you choose in AI model settings below.</p>
+${recorded || ""}
+        <p id="assistant-status" role="status">Loading the assistant…</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>`;
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -100,39 +115,27 @@ function officialPage(card, networkUrl, network, recorded) {
   </head>
   <body>
     <header class="top">
-      <p class="kicker">${unofficial ? `Unofficial Rulecard · ${escapeHtml(card.call.organizer)}'s call` : `Fictional example call · ${escapeHtml(card.call.organizer)}`}</p>
+      <p class="kicker">${unofficial ? "Unofficial Rulecard · Made by an entrant" : `Fictional example call · ${escapeHtml(card.call.organizer)}`}</p>
       <h1>${escapeHtml(card.call.title)}</h1>
       ${when ? `<p class="deadline">${escapeHtml(deadline.label || "Deadline")}: ${escapeHtml(when)}</p>` : ""}
-      ${unofficial ? `<p class="unofficial">Made by ${escapeHtml(unofficial.publisher)} from the challenge's public Devpost pages, read ${escapeHtml(readDay)}. ${escapeHtml(card.call.organizer)} did not publish or review this page. The official call is at <a href="${escapeHtml(card.call.official_page)}" target="_blank" rel="noopener">${escapeHtml(new URL(card.call.official_page).host)}</a>.</p>` : ""}
+      ${unofficial ? `<p class="unofficial">Made by ${escapeHtml(unofficial.publisher)} from the public Devpost pages on ${escapeHtml(readDay)}; not published or reviewed by ${escapeHtml(card.call.organizer)}. Official challenge page: <a href="${escapeHtml(card.call.official_page)}" target="_blank" rel="noopener">${escapeHtml(new URL(card.call.official_page).host)}</a>.</p>` : ""}
       <nav>${pageOrder.map((d) => `<a href="#doc-${escapeHtml(d.id)}">${escapeHtml(d.title)}</a>`).join("")}<a href="#assistant">Ask the rules desk</a></nav>
     </header>
     <main class="call-layout">
+${unofficial ? assistantSection : ""}
       <div class="docs">
 ${docs}
       </div>
       <aside class="rulecard-files" aria-labelledby="rulecard-heading">
         <h2 id="rulecard-heading">Rulecard</h2>
-        <p>${unofficial ? "This page publishes the call's rules as data and an agent that answers from the documents quoted here, settling each difference by the Official Rules' precedence clause." : "This call publishes its rules as data and an agent that answers from the official text."} Other sites' agents can call it at <code>${escapeHtml(networkUrl)}</code>.</p>
+        <p>${unofficial ? "This page publishes the call's rules as data and an agent that answers from the documents quoted here, applying section 11 of the Official Rules where the documents differ. Other sites' networks can link to it at" : "This call publishes its rules as data and an agent that answers from the official text. Other sites' agents can call it at"} <code>${escapeHtml(networkUrl)}</code>.</p>
         <ul>
           <li><a href="agent-manifest.json">agent-manifest.json</a></li>
           <li><a href="${escapeHtml(network)}.network.json">${escapeHtml(network)}.network.json</a></li>
           <li><a href="rulecard.json">rulecard.json</a></li>
         </ul>
       </aside>
-      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-        <h2 id="assistant-heading">Ask the ${unofficial ? "unofficial " : ""}${escapeHtml(card.call.title)} rules desk</h2>
-        <p class="assistant-note">The assistant uses Claude Haiku 5.5 by default with no API key needed, or the model you choose in AI model settings below.</p>
-${recorded || ""}
-        <p id="assistant-status" role="status">Loading the assistant…</p>
-        <div id="agent-app">
-          <div data-ns-slot="header"></div>
-          <div class="assistant-panels">
-            <div data-ns-slot="chat"></div>
-            <div data-ns-slot="agents"></div>
-          </div>
-          <div data-ns-slot="settings"></div>
-        </div>
-      </section>
+${unofficial ? "" : assistantSection}
     </main>
   </body>
 </html>

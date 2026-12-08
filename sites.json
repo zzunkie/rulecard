@@ -6,9 +6,9 @@
     "calls": {
       "agenticweb": "http://127.0.0.1:8114/",
       "harborline": "http://127.0.0.1:8101/",
+      "lantern": "http://127.0.0.1:8104/",
       "northfield": "http://127.0.0.1:8102/",
-      "riverton": "http://127.0.0.1:8103/",
-      "lantern": "http://127.0.0.1:8104/"
+      "riverton": "http://127.0.0.1:8103/"
     },
     "lab": "http://127.0.0.1:8106/",
     "fixtures": {
@@ -28,9 +28,9 @@
     "calls": {
       "agenticweb": "https://rulecard-agenticweb.vercel.app/",
       "harborline": "https://rulecard-harborline.vercel.app/",
+      "lantern": "https://rulecard-lantern.vercel.app/",
       "northfield": "https://rulecard-northfield.vercel.app/",
-      "riverton": "https://rulecard-riverton.vercel.app/",
-      "lantern": "https://rulecard-lantern.vercel.app/"
+      "riverton": "https://rulecard-riverton.vercel.app/"
     },
     "fixtures": {
       "broken": "https://rulecard-fx-broken.vercel.app/",

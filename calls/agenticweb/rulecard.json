@@ -7,14 +7,15 @@
     "kind": "hackathon",
     "official_page": "https://cognizant-agenticweb.devpost.com/",
     "unofficial": {
-      "publisher": "zzunkie (an entrant)",
-      "note": "An unofficial Rulecard made from the challenge's public Devpost pages. Cognizant did not publish or review it. The precedence clause in the Official Rules settles each conflict below.",
+      "publisher": "entrant zzunkie",
+      "note": "Unofficial Rulecard made by an entrant from the public Devpost pages, not published or reviewed by Cognizant. Where the documents differ, each conflict follows section 11 of the Official Rules.",
       "read_at": "2026-12-07",
       "sources": [
         {
           "doc": "overview",
-          "title": "Overview and what to submit",
-          "url": "https://cognizant-agenticweb.devpost.com/"
+          "title": "Overview",
+          "url": "https://cognizant-agenticweb.devpost.com/",
+          "part": "including \"What to Submit\""
         },
         {
           "doc": "qa",
@@ -25,7 +26,7 @@
           "doc": "rules",
           "title": "Official Rules",
           "url": "https://cognizant-agenticweb.devpost.com/rules",
-          "part": "Sections 1, 3 to 6 and 8, and three paragraphs of section 11"
+          "part": "sections 1, 3 to 6, 8, and three paragraphs of section 11"
         }
       ]
     },
@@ -145,8 +146,8 @@
     "new_projects_only": false,
     "excluded_groups": [
       "Organizations involved with the design, production, paid promotion, execution, or distribution of the Hackathon, including the Sponsor and Administrator",
-      "Any Judge, or any individual who reports to a Judge or works on the same team as a Judge",
-      "Employees of the Sponsor and the Partners may enter, but only for the Employee Prize"
+      "Their employees, representatives and agents, and their immediate family or household, except Employee Entrants, who can win only the Employee Prize",
+      "Any Judge, or any individual who reports to a Judge or works on the same team as a Judge"
     ],
     "sources": {
       "age": {
@@ -216,7 +217,7 @@
       "id": "video",
       "level": "must",
       "label": "Demonstration video",
-      "detail": "a demonstration video of the project",
+      "detail": "required for every submission",
       "sources": [
         {
           "doc": "rules",
@@ -239,8 +240,8 @@
     {
       "id": "video_browser",
       "level": "should",
-      "label": "Video shows the project running in a browser",
-      "detail": "footage of the project running in a web browser",
+      "label": "Browser footage in the video",
+      "detail": "shows the project running in a web browser",
       "sources": [
         {
           "doc": "rules",
@@ -252,7 +253,7 @@
       "id": "video_narration",
       "level": "should",
       "label": "Video includes the entrant explaining the project",
-      "detail": "the Official Rules say should; the office hour summary says a voiceover tool is fine",
+      "detail": "stated as 'should' in the Official Rules; the 24 November office hour Q&A says a voiceover tool is fine",
       "sources": [
         {
           "doc": "rules",
@@ -280,7 +281,7 @@
       "id": "video_rights",
       "level": "must",
       "label": "No third-party trademarks or copyrighted material without permission",
-      "detail": "no third party trademarks or copyrighted music or other material without permission",
+      "detail": "includes copyrighted music and any other third-party material unless you have permission",
       "sources": [
         {
           "doc": "rules",
@@ -304,7 +305,7 @@
       "id": "otari",
       "level": "must",
       "label": "If you use Mozilla Otari: account email and feedback",
-      "detail": "only for projects that use Otari",
+      "detail": "your Otari account email, plus one or two sentences on a problem you faced and how it could improve",
       "sources": [
         {
           "doc": "overview",
@@ -332,7 +333,7 @@
       "id": "english",
       "level": "must",
       "label": "English, or an English translation",
-      "detail": "video, text description and testing instructions",
+      "detail": "video, text description, testing instructions and all other submitted materials",
       "sources": [
         {
           "doc": "rules",
@@ -344,8 +345,12 @@
       "id": "new_or_updated",
       "level": "must",
       "label": "New project, or significantly updated during the Submission Period",
-      "detail": "explain how an existing project was updated",
+      "detail": "for existing projects, entrants should explain what changed during the Submission Period",
       "sources": [
+        {
+          "doc": "rules",
+          "quote": "Projects must be either newly created by the Entrant or, if the Entrant’s Project existed prior to the Hackathon Submission Period, must have been significantly updated after the start of the Hackathon Submission Period."
+        },
         {
           "doc": "rules",
           "quote": "Entrants should explain how their Project was significantly updated during the Submission Period."
@@ -415,7 +420,7 @@
   ],
   "conflicts": [
     {
-      "item": "whether the entrant must narrate the video",
+      "item": "video narration and voiceover tools",
       "field": "submission",
       "between": [
         {
@@ -431,7 +436,7 @@
           "quote": "A narration of what is happening. A voiceover tool is fine."
         }
       ],
-      "resolution": "The Official Rules prevail over the Devpost submission page: the video should include the entrant explaining the project, a recommendation rather than a requirement, and nothing in the rules forbids an AI voice. The office hour summary adds that a voiceover tool is fine.",
+      "resolution": "Under section 11, the Official Rules prevail over the Overview page: they state that the video 'should include the Entrant explaining the Project' and omit '(not AI generated)'. The 24 November office hour Q&A confirms that a voiceover tool is fine.",
       "status": "resolved"
     },
     {
@@ -447,7 +452,7 @@
           "quote": "must be uploaded to and made publicly visible on YouTube"
         }
       ],
-      "resolution": "The Official Rules prevail: upload the video to YouTube and make it public. Vimeo appears only in the reminder on the Devpost page.",
+      "resolution": "Under section 11, the Official Rules prevail: the video must be uploaded to YouTube and made publicly visible, with its link on the submission form. Vimeo is mentioned only in the 'Before you submit' checklist on the Overview page.",
       "status": "resolved"
     },
     {
@@ -467,7 +472,7 @@
           "quote": "should be less than two (2) minutes. Judges are not required to watch beyond two minutes"
         }
       ],
-      "resolution": "The Official Rules prevail: the video should be less than two minutes, and judges are not required to watch beyond two minutes, so keep it under two minutes.",
+      "resolution": "Under section 11, the Official Rules prevail: the video should be less than two minutes, and judges are not required to watch beyond two minutes.",
       "status": "resolved"
     },
     {
@@ -483,7 +488,7 @@
           "quote": "The Entrant must make the Project available free of charge and without any restriction, for testing, evaluation and use by the Sponsor, Administrator and Judges until the Judging Period ends."
         }
       ],
-      "resolution": "The Official Rules prevail: keep the project available until the Judging Period ends on Monday, January 18, 2027 at 5:00 pm Pacific Time, the date the office hour summary also gives. Its words \"one week after judging ends\" do not match that date. The summary adds that judges may ask some entrants, particularly winners, to keep sites up longer.",
+      "resolution": "Under section 11, the Official Rules prevail: the project must remain available until the Judging Period ends on Monday, January 18, 2027 at 5:00 pm Pacific Time. The office hour Q&A gives the same date and time (phrased as 'one week after judging ends') and notes that judges may ask some entrants, particularly winners, to keep sites live longer.",
       "status": "resolved"
     },
     {
@@ -499,7 +504,7 @@
           "quote": "Wednesday, November 11, 2026 (8:00 pm Pacific Time)"
         }
       ],
-      "resolution": "The Official Rules prevail: the Submission Period opened on Wednesday, November 11, 2026 at 8:00 pm Pacific Time.",
+      "resolution": "Under section 11, the Official Rules prevail: the Submission Period opened on Wednesday, November 11, 2026 at 8:00 pm Pacific Time.",
       "status": "resolved"
     }
   ],
