@@ -71,7 +71,7 @@ export const Builder = {
       document.querySelector("#slug").value = FIRST_EXAMPLE;
       Builder.loadRecorded(first.recorded, false);
       const note = document.querySelector("#example-note");
-      note.textContent = `These are the differences the assistant found in the ${first.title}'s overview, rules and office hour Q&A, from the draft it saved. The unofficial Rulecard that Rulecard Desk reads for this challenge also lists the Q&A's differences on video length and on how long the project must stay online. To make a Rulecard for your own call, paste its documents under Your documents below.`;
+      note.textContent = `These are the differences the assistant found between the ${first.title}'s overview and Official Rules, from the draft it saved. To make a Rulecard for your own call, paste its documents under Your documents below.`;
       note.hidden = false;
     }
   },
