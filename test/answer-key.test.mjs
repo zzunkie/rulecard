@@ -15,11 +15,12 @@ const cards = Object.fromEntries(["harborline", "northfield", "riverton", "lante
 const E = "eligible", N = "not_eligible", Q = "needs_check";
 const key = {
   // The Open Agentic Web Challenge asks for "the age of majority where they reside", which
-  // its documents never put as a number, so the 17- and 20-year-olds need a check.
+  // its documents never put as a number. lib/majority.js gives 18 for Colorado, so the
+  // 17-year-old cannot enter; Nigeria is not listed, so the 20-year-old needs a check.
   // HackOut! takes high school students aged 13 to 18 in teams of 2 to 4. Teens in AI's
   // overview says "Ages 13+ only" and its rules say under 18, so the 20-year-old needs a check.
   P1: { harborline: E, northfield: N, riverton: N, lantern: E, agenticweb: E, hackout: N, teensinai: N },
-  P2: { harborline: N, northfield: Q, riverton: E, lantern: E, agenticweb: Q, hackout: E, teensinai: E },
+  P2: { harborline: N, northfield: Q, riverton: E, lantern: E, agenticweb: N, hackout: E, teensinai: E },
   P3: { harborline: N, northfield: E, riverton: N, lantern: E, agenticweb: N, hackout: N, teensinai: N },
   P4: { harborline: E, northfield: E, riverton: N, lantern: E, agenticweb: Q, hackout: N, teensinai: Q },
 };
@@ -95,4 +96,13 @@ test("age measured at entry: turning 18 after the deadline is too late", () => {
 test("excluded groups: a person linked to the organizer must check", () => {
   assert.equal(evaluateCall(cards.harborline, { ...profiles.P1, affiliated: "yes" }, CTX).verdict, Q);
   assert.equal(evaluateCall(cards.harborline, { ...profiles.P1, affiliated: "no" }, CTX).verdict, E);
+});
+
+test("age of majority comes from the reference list where the country is listed", () => {
+  const at = (profile) => evaluateCall(cards.agenticweb, { ...profiles.P6, ...profile }, CTX).verdict;
+  assert.equal(at({}), E); // 18 in Germany
+  assert.equal(at({ country: "KR", subregion: undefined }), N); // 19 in South Korea
+  assert.equal(at({ country: "US", subregion: undefined }), Q); // 19 in Alabama and Nebraska, 21 in Mississippi
+  assert.equal(at({ country: "US", subregion: "US-CO" }), E);
+  assert.equal(at({ country: "NG", subregion: undefined }), Q); // not listed
 });

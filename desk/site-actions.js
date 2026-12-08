@@ -6,6 +6,7 @@
 
 import { Desk } from "./desk.js";
 import { wallClock } from "./lib/time.js";
+import { majorityAge, MAJORITY_SOURCE } from "./lib/majority.js";
 
 class SiteActions {
   static registerActions(actions) {
@@ -45,11 +46,21 @@ class SiteActions {
   static getSituationAction() {
     return {
       name: "get_situation",
-      description: "Read what the visitor entered in Your situation on this page: country, region, date of birth, student status, team size, whether the project is new, and whether they are linked to an organizer or sponsor. Missing fields were left empty.",
+      description: "Read what the visitor entered in Your situation on this page: country, region, date of birth, student status, team size, whether the project is new, and whether they are linked to an organizer or sponsor. Missing fields were left empty. age_of_majority gives the age of majority where the visitor lives, from Wikipedia's list, when that list has one for their country.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
-      execute: () => ({ situation: { ...Desk.profile }, today: new Date().toISOString().slice(0, 10) }),
+      execute: SiteActions.getSituation,
     };
+  }
+
+  static getSituation() {
+    const profile = { ...Desk.profile };
+    const m = profile.country ? majorityAge(profile.country, profile.subregion) : null;
+    const where = m?.region || (profile.country ? new Intl.DisplayNames(["en"], { type: "region" }).of(profile.country) : null);
+    const age_of_majority = !m ? null : m.age != null
+      ? { age: m.age, where, source: MAJORITY_SOURCE }
+      : { age: m.countryAge, where, except: m.exceptions, source: MAJORITY_SOURCE };
+    return { situation: profile, age_of_majority, today: new Date().toISOString().slice(0, 10) };
   }
 
   static localTimeAction() {

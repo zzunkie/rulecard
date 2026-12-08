@@ -229,7 +229,7 @@
     {
       "id": "video_length",
       "level": "should",
-      "label": "Video under two minutes",
+      "label": "Video under two minutes (judges need not watch past two)",
       "detail": "judges are not required to watch beyond two minutes",
       "sources": [
         {

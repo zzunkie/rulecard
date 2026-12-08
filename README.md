@@ -31,7 +31,7 @@ To deploy your own copy, add an environment to `sites.json`, then run `node tool
 
 ## How it is built
 
-- `lib/eligibility.js` decides eligibility in code from `rulecard.json` and the visitor's situation. Where the organizer's documents disagree and none governs, it evaluates each reading and returns `needs_check` when the verdicts differ.
+- `lib/eligibility.js` decides eligibility in code from `rulecard.json` and the visitor's situation. Where the organizer's documents disagree and none governs, it evaluates each reading and returns `needs_check` when the verdicts differ. For a call that asks for the age of majority where the entrant lives, `lib/majority.js` gives that age for the countries where Wikipedia's list has one clear figure; elsewhere the desk asks the applicant to check.
 - `callsite/` holds each call page's script and its read action, `check_quote`, which checks a sentence an agent wants to quote word for word against the call's published documents. When a caller site such as the desk runs a peer Rulecard in the browser, that peer network calls `check_quote` through the call site's static action bridge (`bridge/bridge-actions.js`), loaded in a frame on the call site's origin.
 - `lib/time.js` converts deadlines into the visitor's time zone and checks that each stated offset matches its zone.
 - `lib/draft.js` defines the draft the builder's assistant saves and checks its quotes, time zones and country codes.
