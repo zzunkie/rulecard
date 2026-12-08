@@ -89,7 +89,7 @@ function officialPage(card, networkUrl, network, recorded) {
   // An unofficial Rulecard's page exists to be asked, so its assistant comes before the copied documents.
   const assistantSection = `      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
         <h2 id="assistant-heading">Ask the ${unofficial ? "unofficial " : ""}${escapeHtml(card.call.title)} rules desk</h2>
-        <p class="assistant-note">The assistant uses Claude Haiku 5.5 by default with no API key needed, or the model you choose in AI model settings below.</p>
+        <p class="assistant-note">The assistant runs on your own key or your Otari or OpenRouter account, set in AI model settings below. Without one, it answers on Claude Haiku 5.5 through a limited free allowance from this project.</p>
 ${recorded || ""}
         <p id="assistant-status" role="status">Loading the assistant…</p>
         <div id="agent-app">
