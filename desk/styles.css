@@ -29,7 +29,9 @@ h1, h2, h3 { line-height: 1.2; }
 .suite a span { font-weight: 400; }
 .suite a:hover { color: var(--fg); }
 .suite a[aria-current="page"] { color: var(--fg); border-color: var(--line); background: var(--bg); }
-@media (max-width: 600px) { .suite a { padding: 8px 8px; font-size: 14px; } .suite a span { display: none; } }
+.suite a.aside { margin-left: auto; align-self: center; padding: 4px 0; border: none; font-weight: 400; font-size: 14px; }
+.suite a.aside[aria-current="page"] { background: none; text-decoration: underline; }
+@media (max-width: 600px) { .suite a { padding: 8px 8px; font-size: 14px; } .suite a span { display: none; } .suite a.aside { font-size: 13px; } }
 .lede { margin: 0; max-width: 760px; color: var(--muted); }
 
 .layout {
