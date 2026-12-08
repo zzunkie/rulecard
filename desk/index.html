@@ -14,7 +14,7 @@
   <body>
     <header class="top">
       <h1>Rulecard Desk</h1>
-      <p class="lede">Compare hackathons, grants and challenges in one table, with eligibility, deadlines in your time zone and submission rules quoted from each call's Rulecard.</p>
+      <p class="lede">Compare hackathons, grants and challenges in one table, with eligibility, deadlines in your time zone and submission rules quoted from each call's Rulecard. Organizers make a Rulecard with <a href="{builder_url}">Rulecard Builder</a>.</p>
     </header>
 
     <main class="layout">
@@ -92,7 +92,7 @@
           <p class="note">To try it, add <code>https://rulecard-fernhill.vercel.app/</code>, a call published from Rulecard Builder's download.</p>
           <p id="add-status" class="note" role="status"></p>
         </form>
-        <p class="note">The Open Agentic Web Challenge row comes from an unofficial Rulecard built from its public Devpost pages, not published by Cognizant; the other four rows are fictional example calls. All five run on their own sites.</p>
+        <p class="note">The Open Agentic Web Challenge row comes from an unofficial Rulecard built from its public Devpost pages, not published by Cognizant; the other three rows are fictional example calls. All four run on their own sites.</p>
       </section>
 
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
@@ -101,19 +101,21 @@
         <p class="assistant-note">The assistant reads your situation from the form when a question needs it. It uses Claude Haiku 5.5 by default with no API key needed, or the model you choose in AI model settings below.</p>
         <details class="example-answer" open>
           <summary>A recorded answer from four call sites</summary>
-          <p class="note">Asked on 8 December 2026 on the default model (claude-haiku-5-5), with the form above set to the same situation (17, Quebec, team of 5, not a student, new project). The visitor agreed to four requests, one to each call's own site: rulecard-lantern.vercel.app, rulecard-agenticweb.vercel.app, rulecard-harborline.vercel.app and rulecard-northfield.vercel.app.</p>
+          <p class="note">Asked on 8 December 2026 on the default model (claude-haiku-5-5), with the form above set to the same situation (17, Quebec, team of 5, not a student, new project). The visitor agreed to four requests, one to each call's own site: rulecard-agenticweb.vercel.app, rulecard-harborline.vercel.app, rulecard-lantern.vercel.app and rulecard-northfield.vercel.app.</p>
           <p class="example-q">“We are a team of 5. One of us is 17 and lives in Quebec. Which calls can we enter?”</p>
           <div class="example-a">
-            <p>I checked four of the five calls. Riverton Open Data Challenge was not checked, because a question can only ask four Rulecards at once. Each call's Rulecard answered for your situation: a team of 5, one member aged 17 living in Quebec, a new project, no student status, and no organizer or sponsor link.</p>
-            <div class="table-wrap"><table><thead><tr><th scope="col">Call</th><th scope="col">Can your team enter?</th><th scope="col">Why (from the call's rules)</th></tr></thead><tbody>
-              <tr><td><strong>Lantern Indie Game Jam</strong></td><td><strong>Yes</strong>, if the 17-year-old has a parent or guardian's consent</td><td>The rules say "Anyone aged 13 or older may join, from any country," and "Participants under 18 need a parent or guardian's consent." They also say "Work alone or in a team of one to five people."</td></tr>
-              <tr><td><strong>Open Agentic Web Challenge</strong></td><td><strong>No</strong></td><td>Section 3 excludes residents of Quebec. It also requires entrants to be "at least the age of majority where they reside."</td></tr>
-              <tr><td><strong>Harborline Climate Hack</strong></td><td><strong>No</strong></td><td>The rules say the Hackathon "is not open to residents of... the Canadian province of Quebec," and that it is "open to individuals who are at least 18 years old." They also allow teams of "up to four (4)," so a team of 5 is too large.</td></tr>
-              <tr><td><strong>Northfield Student Builder Grant</strong></td><td><strong>No</strong>, as described</td><td>Every member must be a "currently enrolled undergraduate student," and your team has no student status. The age rules also conflict: the guide says "Ages 16 to 24," but the regulations say "aged 18 or older on the closing date."</td></tr>
+            <p>Only one of the four calls looks open to your team, and that one needs parental consent for the 17-year-old.</p>
+            <div class="table-wrap"><table><thead><tr><th scope="col">Call</th><th scope="col">Can your team enter?</th><th scope="col">Why</th></tr></thead><tbody>
+              <tr><td><strong>Lantern Indie Game Jam</strong></td><td><strong>Yes</strong>, if the 17-year-old has parent or guardian consent</td><td>Teams of one to five are allowed. Ages 13+, with consent under 18. No residence limit.</td></tr>
+              <tr><td><strong>Open Agentic Web Challenge</strong></td><td><strong>No</strong> (for the team as it stands)</td><td>Quebec residents are excluded.</td></tr>
+              <tr><td><strong>Harborline Climate Hack</strong></td><td><strong>No</strong></td><td>Teams are limited to four people, and the Official Rules exclude Quebec and require entrants to be 18 or older.</td></tr>
+              <tr><td><strong>Northfield Student Builder Grant</strong></td><td><strong>No</strong></td><td>Applicants must be currently enrolled undergraduate students, and none of you is one.</td></tr>
             </tbody></table></div>
-            <p>Riverton Open Data Challenge: not checked. You can ask me about it next.</p>
-            <p>Open questions for the organizers: Lantern, how parent or guardian consent must be given or proven. Harborline and Agentic Web, whether a team can enter after removing the Quebec member; the rules do not say. Northfield, which age rule applies, and whether the student requirement applies.</p>
-            <p>Official pages: Lantern https://rulecard-lantern.vercel.app/, Open Agentic Web Challenge https://cognizant-agenticweb.devpost.com/, Harborline https://rulecard-harborline.vercel.app/, Northfield https://rulecard-northfield.vercel.app/</p>
+            <p>Lantern: "Participants under 18 need a parent or guardian's consent" (rules). The documents don't say how consent must be given or verified.</p>
+            <p>Agentic Web: "Individuals who are residents of... Quebec... [where] local law prohibits participating" (rules). The documents don't say whether the other four members can enter without the 17-year-old. The organizer would need to answer that, through the Devpost discussion forum or a written clarification request under section 11 of the Official Rules.</p>
+            <p>Harborline: The Official Rules say the Hackathon is open "to teams of up to four (4) such individuals," and "not open to residents of... the Canadian province of Quebec." The Overview would allow Quebec, but the Official Rules prevail.</p>
+            <p>Northfield: "Applicants must be currently enrolled undergraduate students... and aged 18 or older on the closing date" (regulations, rule 1). The team is excluded on the student requirement alone.</p>
+            <p>Official pages: Lantern https://rulecard-lantern.vercel.app/, Agentic Web https://cognizant-agenticweb.devpost.com/, Harborline https://rulecard-harborline.vercel.app/, Northfield https://rulecard-northfield.vercel.app/</p>
           </div>
         </details>
         <p id="assistant-status" role="status">Loading the assistant…</p>

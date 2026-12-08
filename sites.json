@@ -18,7 +18,13 @@
       "mirror": "http://127.0.0.1:8110/",
       "denied": "http://127.0.0.1:8111/",
       "loop_c": "http://127.0.0.1:8112/"
-    }
+    },
+    "desk_calls": [
+      "agenticweb",
+      "harborline",
+      "lantern",
+      "northfield"
+    ]
   },
   "prod": {
     "desk": "https://rulecard-desk.vercel.app/",
@@ -39,6 +45,12 @@
       "loop_c": "https://rulecard-fx-loop-c.vercel.app/",
       "mirror": "https://rulecard-fx-mirror.vercel.app/",
       "denied": "https://rulecard-fx-denied.vercel.app/"
-    }
+    },
+    "desk_calls": [
+      "agenticweb",
+      "harborline",
+      "lantern",
+      "northfield"
+    ]
   }
 }

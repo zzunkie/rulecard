@@ -1,6 +1,45 @@
 {
-  "P1": {"label": "Employee in South Korea, 40, solo, new project", "birth_date": "1986-05-02", "country": "KR", "student_level": "none", "team_size": 1, "project": "new"},
-  "P2": {"label": "High school senior in Colorado, 17, team of 3, new project", "birth_date": "2009-06-15", "country": "US", "subregion": "US-CO", "student_level": "high_school_senior", "team_size": 3, "project": "new"},
-  "P3": {"label": "Undergraduate in Brazil, 22, team of 5, existing project", "birth_date": "2004-08-20", "country": "BR", "student_level": "undergraduate", "team_size": 5, "project": "existing"},
-  "P4": {"label": "Undergraduate in Nigeria, 20, solo, new project", "birth_date": "2006-09-10", "country": "NG", "student_level": "undergraduate", "team_size": 1, "project": "new"}
+  "P5": {
+    "label": "Team of 5 in Quebec, one member 17, not students, new project",
+    "birth_date": "2009-06-15",
+    "country": "CA",
+    "subregion": "CA-QC",
+    "student_level": "none",
+    "team_size": 5,
+    "project": "new",
+    "affiliated": "no"
+  },
+  "P1": {
+    "label": "Employee in South Korea, 40, solo, new project",
+    "birth_date": "1986-05-02",
+    "country": "KR",
+    "student_level": "none",
+    "team_size": 1,
+    "project": "new"
+  },
+  "P2": {
+    "label": "High school senior in Colorado, 17, team of 3, new project",
+    "birth_date": "2009-06-15",
+    "country": "US",
+    "subregion": "US-CO",
+    "student_level": "high_school_senior",
+    "team_size": 3,
+    "project": "new"
+  },
+  "P3": {
+    "label": "Undergraduate in Brazil, 22, team of 5, existing project",
+    "birth_date": "2004-08-20",
+    "country": "BR",
+    "student_level": "undergraduate",
+    "team_size": 5,
+    "project": "existing"
+  },
+  "P4": {
+    "label": "Undergraduate in Nigeria, 20, solo, new project",
+    "birth_date": "2006-09-10",
+    "country": "NG",
+    "student_level": "undergraduate",
+    "team_size": 1,
+    "project": "new"
+  }
 }

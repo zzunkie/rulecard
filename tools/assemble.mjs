@@ -166,7 +166,8 @@ for (const [slug, base] of Object.entries(config.calls)) {
   // valid HOCON, and the script also writes the discovery files next to the manifest.
   writeFileSync(join(dest, `${network}.hocon`), readFileSync(join(dest, `${network}.network.json`), "utf8"));
   run("scripts/build_network.mjs", [join(dest, `${network}.hocon`), "--manifest", join(dest, "agent-manifest.json"), "--runtime", join(dest, "runtime")]);
-  deskCalls.push({ url: networkUrl, title: card.call.title });
+  // The desk lists at most four calls: the runtime asks at most four other sites per question.
+  if (!config.desk_calls || config.desk_calls.includes(slug)) deskCalls.push({ url: networkUrl, title: card.call.title });
   if (!card.call.unofficial) labCalls.push({ url: networkUrl, title: card.call.title });
 }
 
@@ -177,6 +178,7 @@ for (const file of ["index.html", "desk.js", "site.js", "site-actions.js", "styl
 cpSync(join(root, "lib"), join(desk, "lib"), { recursive: true });
 cpSync(join(root, "runtime"), join(desk, "runtime"), { recursive: true });
 cpSync(join(root, "templates", "assistant.css"), join(desk, "assistant.css"));
+writeFileSync(join(desk, "index.html"), readFileSync(join(desk, "index.html"), "utf8").replaceAll("{builder_url}", config.builder));
 writeFileSync(join(desk, "calls.json"), JSON.stringify(deskCalls, null, 2) + "\n");
 writeFileSync(join(desk, `${DESK_NETWORK}.hocon`), deskHocon(deskCalls));
 writeManifest(join(desk, "agent-manifest.json"), deskManifest(deskCalls));
@@ -291,6 +293,16 @@ if (config.lab && config.fixtures) {
   writeManifest(join(lab, "agent-manifest.json"), labManifest(new URL(fx.denied).origin));
   writeJson(join(lab, "links.json"), { version: 1, networks: { [LAB_NETWORK]: {} } });
   run("scripts/build_network.mjs", [join(lab, `${LAB_NETWORK}.hocon`), "--manifest", join(lab, "agent-manifest.json"), "--runtime", join(lab, "runtime")]);
+}
+
+// On the router, the networks name the model it runs, so the runtime's "In use" line in
+// AI model settings matches the page. Otari sign-in still picks its own model.
+if (config.router) {
+  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => d.isDirectory() ? (d.name === "runtime" || d.name === "fixtures" ? [] : walk(join(dir, d.name))) : [join(dir, d.name)]);
+  for (const file of walk(out).filter((f) => f.endsWith(".network.json"))) {
+    const text = readFileSync(file, "utf8");
+    if (text.includes('"alibaba/qwen3.8-flash"')) writeFileSync(file, text.replaceAll('"alibaba/qwen3.8-flash"', '"anthropic/claude-haiku-5-5"'));
+  }
 }
 
 // Hosts other than the local server get the headers serve_site.mjs sends: CORS on the
