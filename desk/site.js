@@ -20,7 +20,7 @@ export class AssistantMount {
       AssistantMount.engine = booted.engine;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
-      AssistantMount.keepSiteReplies(booted.engine);
+      AssistantMount.keepSiteReplies(booted.engine, booted.trace);
       // Without a key, and without this site's own router, the chat cannot answer yet.
       // This is the same test as the runtime's "API key required" badge in runtime/ui.js.
       const needsKey = !booted.engine.mockLLM && !booted.engine.publisherFundedLLM
@@ -65,17 +65,24 @@ export class AssistantMount {
   // answer, so a visitor can check each verdict against the site's own reply.
   static replies = [];
 
-  static keepSiteReplies(engine) {
+  static keepSiteReplies(engine, trace) {
     const registry = engine.registry;
     const set = registry.set.bind(registry);
     registry.set = (origin, name, session) => {
       const invoke = session.invoke.bind(session);
       session.invoke = async (request, options) => {
+        const from = trace?.events.length || 0;
         const result = await invoke(request, options);
+        // The site's own agents, from the runtime's trace: its front agent and the officers it asked.
+        const host = new URL(session.base).host;
+        const agents = [...new Set((trace?.events.slice(from) || [])
+          .filter((e) => e.kind === "agent" && e.phase === "start" && e.displayAs === "llm_agent" && e.origin === host)
+          .map((e) => e.agent))];
         AssistantMount.replies.push({
           base: session.base,
           asked: request?.user_message?.text || "",
           replied: typeof result === "string" ? result : result?.text || "",
+          agents,
         });
         return result;
       };
@@ -122,7 +129,14 @@ export class AssistantMount {
       text.className = "site-reply-text";
       // Markdown emphasis and code marks would show as raw characters in plain text.
       text.textContent = reply.replied.replace(/\*\*(.+?)\*\*/g, "$1").replace(/`([^`\n]+)`/g, "$1").trim();
-      item.append(head, asked, text);
+      item.append(head, asked);
+      if (reply.agents.length) {
+        const agents = document.createElement("p");
+        agents.className = "site-reply-agents";
+        agents.textContent = `Agents that answered on this site: ${reply.agents.join(", ")}`;
+        item.append(agents);
+      }
+      item.append(text);
       box.append(item);
     }
     return box;

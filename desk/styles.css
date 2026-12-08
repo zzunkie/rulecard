@@ -188,5 +188,6 @@ cite { display: block; font-size: 12px; font-style: normal; color: var(--muted);
 .site-reply-head { color: var(--muted); }
 .site-reply-head strong { color: var(--fg); }
 .site-reply-asked { color: var(--muted); }
+.site-reply-agents { color: var(--muted); }
 .site-reply-text { white-space: pre-wrap; }
 #profile-note:empty { display: none; }
