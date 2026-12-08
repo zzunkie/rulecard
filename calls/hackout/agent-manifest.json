@@ -342,59 +342,6 @@
           ],
           "resolution": null,
           "status": "open"
-        },
-        {
-          "item": "where entrants may live",
-          "field": "eligibility",
-          "between": [
-            {
-              "doc": "overview",
-              "quote": "All countries/territories, excluding standard exceptions: Brazil, Crimea, Cuba, Iran, North Korea, Quebec, Russia"
-            },
-            {
-              "doc": "rules",
-              "quote": "Students from any country may participate where the law allows. Residents of countries or regions subject to U.S. sanctions, and anyone participation would be unlawful for, are not eligible."
-            }
-          ],
-          "readings": [
-            {
-              "doc": "overview",
-              "set": {
-                "countries": {
-                  "mode": "all_except",
-                  "list": [
-                    "BR",
-                    "RU",
-                    "CU",
-                    "IR",
-                    "KP"
-                  ],
-                  "subregions_excluded": [
-                    "CA-QC",
-                    "UA-43"
-                  ],
-                  "region_names": {
-                    "CA-QC": "Quebec",
-                    "UA-43": "Crimea"
-                  }
-                }
-              },
-              "quote": "All countries/territories, excluding standard exceptions: Brazil, Crimea, Cuba, Iran, North Korea, Quebec, Russia"
-            },
-            {
-              "doc": "rules",
-              "set": {
-                "countries": {
-                  "mode": "all",
-                  "list": [],
-                  "also_excluded": "residents of countries or regions subject to U.S. sanctions, and anyone participation would be unlawful for"
-                }
-              },
-              "quote": "Students from any country may participate where the law allows. Residents of countries or regions subject to U.S. sanctions, and anyone participation would be unlawful for, are not eligible."
-            }
-          ],
-          "resolution": null,
-          "status": "open"
         }
       ],
       "updated_at": "2026-12-08"
