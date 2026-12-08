@@ -100,7 +100,16 @@
         <h2 id="assistant-heading">Ask each call's Rulecard</h2>
         <p>For questions the table does not answer, the assistant asks each call's Rulecard after you approve each request.</p>
         <p class="assistant-note">The assistant reads your situation from the form when needed. Set your own API key or connect Otari or OpenRouter in AI model settings below; otherwise it uses Claude Haiku 5.5 on a limited free allowance.</p>
-        <details class="example-answer">
+        <p id="assistant-status" role="status">Loading the assistant…</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+        <details class="example-answer" open>
           <summary>A recorded answer from four call sites</summary>
           <p class="note">Asked on 9 December 2026 with claude-haiku-5-5, with the form set to 18, Germany, final year of high school, team of 3, new project and no organizer or sponsor link. One request was approved to each call's site: rulecard-agenticweb.vercel.app, rulecard-hackout.vercel.app, rulecard-teensinai.vercel.app and rulecard-harborline.vercel.app.</p>
           <p class="example-q">“Three of us, all 18 and in our last year of high school in Germany, want to enter with a new project and narrate the demo video with a text-to-speech voice. Which calls can we enter, and is that voice allowed?”</p>
@@ -113,7 +122,7 @@
               <tr><td>Teens in AI Global Challenge 2027</td><td>Not settled. The Overview says "Ages 13+ only," which admits you. The Rules say "strictly restricted to individuals under 18 years of age at the time of entry," which excludes you. Neither says which governs, so ask the organizer at https://teens-in-ai.devpost.com/ before the team enters.</td><td>No rule addresses text-to-speech, narration or voice.</td></tr>
               <tr><td>Harborline Climate Hack</td><td>Yes. "open to individuals who are at least 18 years old at the time of entry, and to teams of up to four (4) such individuals" (rules). The Official Rules prevail over the Overview's age-of-majority wording.</td><td>Yes. The Official Rules say the video "should include the entrant explaining the project" (a recommendation). The Overview says "must... (not AI generated)," but the Official Rules prevail. The video must be under three minutes, uploaded to YouTube and publicly visible, with narration in English or an English translation.</td></tr></tbody></table></div>
             <p>The Open Agentic Web Challenge, HackOut! 2027 and Teens in AI Global Challenge 2027 Rulecards were not made by their organizers, so treat their answers as unofficial. The Harborline Rulecard is a fictional example made by the demo's makers, not a confirmation from a real organizer.</p>
-            <details class="site-replies"><summary>What each of the 4 call sites replied</summary><div class="site-reply"><p class="site-reply-head"><strong>Open Agentic Web Challenge</strong> · rulecard-agenticweb.vercel.app</p>
+            <details class="site-replies" open><summary>What each of the 4 call sites replied</summary><div class="site-reply"><p class="site-reply-head"><strong>Open Agentic Web Challenge</strong> · rulecard-agenticweb.vercel.app</p>
             <p class="site-reply-asked">Asked: “Eligibility for a team of 3 entrants, all 18 years old, living in Germany, final-year high school students, entering with a new project, not linked to an organizer or sponsor. Age of majority in Germany is 18 (Wikipedia's list). Can they enter? Also: is using a text-to-speech voice to narrate the demo video allowed?”</p>
             <p class="site-reply-text">Eligibility: yes. The Official Rules (rules) say the contest is open to "Individuals who are at least the age of majority where they reside as of the time of entry ('Eligible Individuals')." Germany's age of majority is 18, per the source you gave, so all three members qualify. Germany is not on the excluded list, the call card sets no student rule, and a team of three is allowed. Because the team has no link to the organizer or a sponsor, the staff and household exclusions do not apply.&#10;&#10;Voiceover: yes. The Official Rules set no restriction on synthetic narration. They say the video "should include the Entrant explaining the Project" (rules), which is a recommendation, not a requirement. The Overview (overview) says the video "must include the Entrant explaining the Project (not AI generated)." That conflicts with the Rules, and under the Rules' precedence clause, "the terms and conditions of the Official Rules shall prevail," so the Overview's wording does not apply. The Office Hour Q&amp;A (qa) agrees: "A voiceover tool is fine."</p>
             </div><div class="site-reply"><p class="site-reply-head"><strong>HackOut! 2027</strong> · rulecard-hackout.vercel.app</p>
@@ -128,15 +137,6 @@
             </div></details>
           </div>
         </details>
-        <p id="assistant-status" role="status">Loading the assistant…</p>
-        <div id="agent-app">
-          <div data-ns-slot="header"></div>
-          <div class="assistant-panels">
-            <div data-ns-slot="chat"></div>
-            <div data-ns-slot="agents"></div>
-          </div>
-          <div data-ns-slot="settings"></div>
-        </div>
       </section>
     </main>
   </body>
