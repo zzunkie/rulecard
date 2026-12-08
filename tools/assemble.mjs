@@ -183,7 +183,9 @@ for (const file of ["index.html", "desk.js", "site.js", "site-actions.js", "styl
 cpSync(join(root, "lib"), join(desk, "lib"), { recursive: true });
 cpSync(join(root, "runtime"), join(desk, "runtime"), { recursive: true });
 cpSync(join(root, "templates", "assistant.css"), join(desk, "assistant.css"));
-writeFileSync(join(desk, "index.html"), readFileSync(join(desk, "index.html"), "utf8").replaceAll("{builder_url}", config.builder));
+// The three app sites link to each other from the tabs at the top of each page.
+const suiteLinks = (file) => writeFileSync(file, readFileSync(file, "utf8").replaceAll("{desk_url}", config.desk).replaceAll("{builder_url}", config.builder).replaceAll("{lab_url}", config.lab));
+suiteLinks(join(desk, "index.html"));
 writeFileSync(join(desk, "calls.json"), JSON.stringify(deskCalls, null, 2) + "\n");
 writeFileSync(join(desk, `${DESK_NETWORK}.hocon`), deskHocon(deskCalls));
 writeManifest(join(desk, "agent-manifest.json"), deskManifest(deskCalls));
@@ -197,6 +199,7 @@ if (!existsSync(join(desk, `${DESK_NETWORK}.network.json`))) {
 const builder = join(out, "builder");
 mkdirSync(builder, { recursive: true });
 for (const file of ["index.html", "builder.js", "builder.css", "site.js", "site-actions.js"]) cpSync(join(root, "builder", file), join(builder, file));
+suiteLinks(join(builder, "index.html"));
 cpSync(join(root, "desk", "styles.css"), join(builder, "styles.css"));
 cpSync(join(root, "desk", "examples.json"), join(builder, "applicants.json"));
 cpSync(join(root, "lib"), join(builder, "lib"), { recursive: true });
@@ -284,6 +287,7 @@ if (config.lab && config.fixtures) {
   const lab = join(out, "lab");
   mkdirSync(lab, { recursive: true });
   for (const file of ["index.html", "lab.js", "lab.css", "site.js"]) cpSync(join(root, "lab", file), join(lab, file));
+  suiteLinks(join(lab, "index.html"));
   cpSync(join(root, "desk", "styles.css"), join(lab, "styles.css"));
   cpSync(join(root, "runtime"), join(lab, "runtime"), { recursive: true });
   cpSync(join(root, "templates", "assistant.css"), join(lab, "assistant.css"));

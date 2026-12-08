@@ -366,8 +366,7 @@ export const Desk = {
       return missing[0] || "";
     }
     if (result.verdict === "not_eligible") return result.checks.filter((c) => c.ok === false).map((c) => c.text).join(" ");
-    if (result.conditions.length) return result.conditions.map((c) => (c.endsWith(".") ? c : `With ${c}.`)).join(" ");
-    return "";
+    return [...result.conditions.map((c) => (c.endsWith(".") ? c : `With ${c}.`)), ...(result.basis || [])].join(" ");
   },
 
   precedenceLine(card, docTitle) {
