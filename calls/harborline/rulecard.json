@@ -275,7 +275,8 @@
           "doc": "overview",
           "quote": "Above legal age of majority in country of residence",
           "set": {
-            "min_age": null
+            "min_age": null,
+            "age_of_majority": true
           }
         },
         {
@@ -283,7 +284,8 @@
           "quote": "open to individuals who are at least 18 years old at the time of entry",
           "set": {
             "min_age": 18,
-            "age_on": "entry"
+            "age_on": "entry",
+            "age_of_majority": false
           }
         }
       ]

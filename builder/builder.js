@@ -221,19 +221,19 @@ export const Builder = {
     const open = card.conflicts.filter((x) => x.status === "open");
     const covered = new Set(open.filter((x) => x.field === "eligibility").flatMap((x) => (x.readings || []).flatMap((r) => Object.keys(r.set || {}))));
     const ageWhen = (on) => (on === "entry" ? " when entering" : on === "deadline" ? " on the closing date" : "");
-    const ageText = (x) => (x.max_age != null ? `${x.min_age ?? 0} to ${x.max_age}` : x.min_age != null ? `${x.min_age} or older` : "no age limit") + (x.min_age != null || x.max_age != null ? ageWhen(x.age_on) : "");
+    const ageText = (x) => (x.max_age != null ? `${x.min_age ?? 0} to ${x.max_age}` : x.min_age != null ? `${x.min_age} or older` : x.age_of_majority ? "the age of majority where they live" : "no age limit") + (x.min_age != null || x.max_age != null || x.age_of_majority ? ageWhen(x.age_on) : "");
     const placeText = (x) => (x.mode === "all" ? "any country"
       : x.mode === "only" ? `only ${(x.subregions_only?.length ? x.subregions_only.map((code) => x.region_names?.[code] || code) : (x.list || []).map(countryName)).join(", ")}`
       : `every country except ${[...(x.list || []).map(countryName), ...(x.subregions_excluded || []).map((code) => x.region_names?.[code] || code)].join(", ")}`);
     const describeSet = (x) => [
-      ("min_age" in x || "max_age" in x) ? ageText(x) : null,
+      ("min_age" in x || "max_age" in x || "age_of_majority" in x) ? ageText(x) : null,
       "students" in x ? (x.students ? x.students.levels.map((l) => STUDENT_WORDS[l] || l).join(" or ") : "students and non-students") : null,
       x.countries ? placeText(x.countries) : null,
       x.team_size ? (x.team_size.max != null ? `teams of ${x.team_size.min} to ${x.team_size.max}` : "any team size") : null,
       "new_projects_only" in x ? (x.new_projects_only ? "new projects only" : "new or existing projects") : null,
     ].filter(Boolean).join(", ");
-    const ageOpen = covered.has("min_age") || covered.has("max_age") || covered.has("age_on");
-    if ((e.min_age != null || e.max_age != null) && !ageOpen) lines.push(["Age", ageText(e), e.sources.age]);
+    const ageOpen = covered.has("min_age") || covered.has("max_age") || covered.has("age_on") || covered.has("age_of_majority");
+    if ((e.min_age != null || e.max_age != null || e.age_of_majority) && !ageOpen) lines.push(["Age", ageText(e), e.sources.age]);
     if (e.guardian_consent_under != null) lines.push(["Consent", `Entrants under ${e.guardian_consent_under} need a parent or guardian's consent`, e.sources.guardian]);
     const c = e.countries;
     const regionNames = (codes) => codes.map((code) => c.region_names?.[code] || code);

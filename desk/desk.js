@@ -328,7 +328,7 @@ export const Desk = {
     const main = el("tr", { class: "main" },
       el("th", { scope: "row", "data-label": "Call" },
         el("a", { class: "call-title", href: call.data.official, target: "_blank", rel: "noopener", text: card.call.title }),
-        el("span", { class: "host", text: card.call.unofficial ? `${card.call.organizer} · unofficial Rulecard at ${host}` : `${card.call.organizer} · ${host}` }),
+        el("span", { class: "host", text: card.call.unofficial ? `${card.call.organizer} · unofficial Rulecard at ${host}` : card.call.fictional ? `${card.call.organizer} · fictional example at ${host}` : `${card.call.organizer} · ${host}` }),
         toggle),
       el("td", { "data-label": "Can you enter?" },
         el("span", { class: `verdict ${result.verdict}`, text: VERDICT_WORDS[result.verdict] }),

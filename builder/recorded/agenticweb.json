@@ -17,12 +17,20 @@
         "quote": "Submission Period: Wednesday, November 11, 2026 (8:00 pm Pacific Time)"
       },
       {
-        "id": "submission_deadline",
+        "id": "submission",
         "label": "Submission deadline",
         "local": "2027-01-11T08:00",
         "time_zone": "America/Los_Angeles",
         "doc": "rules",
         "quote": "Monday, January 11, 2027 (8:00 am Pacific Time)"
+      },
+      {
+        "id": "judging_start",
+        "label": "Judging period starts",
+        "local": "2027-01-11T10:00",
+        "time_zone": "America/Los_Angeles",
+        "doc": "rules",
+        "quote": "Judging Period: Monday, January 11, 2027 (10:00 am Pacific Time)"
       },
       {
         "id": "judging_end",
@@ -31,10 +39,25 @@
         "time_zone": "America/Los_Angeles",
         "doc": "rules",
         "quote": "Monday, January 18, 2027 (5:00 pm Pacific Time)"
+      },
+      {
+        "id": "winners",
+        "label": "Winners announced",
+        "local": "2027-01-19T08:00",
+        "time_zone": "America/Los_Angeles",
+        "doc": "rules",
+        "quote": "On or around Tuesday, January 19, 2027 (8:00 am Pacific Time)"
       }
     ],
     "eligibility": {
+      "age_of_majority": true,
       "age_on": "entry",
+      "team_min": 1,
+      "new_projects_only": false,
+      "excluded_groups": [
+        "Promotion Entities (Sponsor, Administrator and their affiliates) and their employees, agents and immediate family or household",
+        "Any Judge (defined below) and any individual who reports to a Judge or works on the same team as a Judge"
+      ],
       "countries": {
         "mode": "all_except",
         "list": [
@@ -43,6 +66,10 @@
           "IR",
           "KP",
           "RU"
+        ],
+        "subregions_excluded": [
+          "CA-QC",
+          "UA-43"
         ],
         "region_names": [
           {
@@ -53,17 +80,8 @@
             "code": "UA-43",
             "name": "Crimea"
           }
-        ],
-        "subregions_excluded": [
-          "CA-QC",
-          "UA-43"
         ]
       },
-      "excluded_groups": [
-        "Promotion Entities: the Sponsor, Administrator and organizations involved in the Hackathon, and their affiliates",
-        "Judges, and anyone who reports to a Judge or works on the same team as a Judge"
-      ],
-      "new_projects_only": false,
       "sources": [
         {
           "field": "age",
@@ -72,44 +90,58 @@
         },
         {
           "field": "countries",
+          "doc": "overview",
+          "quote": "All countries/territories, excluding standard exceptions: Brazil, Crimea, Cuba, Iran, North Korea, Quebec, Russia"
+        },
+        {
+          "field": "team_size",
           "doc": "rules",
-          "quote": "Individuals who are residents of, or Organizations domiciled in, a country, state, province or territory"
+          "quote": "Teams of Eligible Individuals"
         },
         {
           "field": "new_projects",
           "doc": "rules",
-          "quote": "Projects must be either newly created by the Entrant or, if the Entrant’s Project existed prior to the Hackathon Submission Period, must have been significantly updated after the start of the Hackathon Submission Period."
+          "quote": "Projects must be either newly created by the Entrant"
         },
         {
           "field": "excluded_groups",
           "doc": "rules",
-          "quote": "Organizations involved with the design, production, paid promotion, execution, or distribution of the Hackathon, including the Sponsor and Administrator"
-        },
-        {
-          "field": "excluded_groups",
-          "doc": "rules",
-          "quote": "Any Judge (defined below), or any individual who reports to a Judge or works on the same team as a Judge"
+          "quote": "Any Judge (defined below)"
         }
       ]
     },
     "submission": [
       {
-        "id": "website_url",
+        "id": "site_url",
         "level": "must",
-        "label": "Public agentic website URL",
+        "label": "Public open agentic website URL",
         "doc": "rules",
         "quote": "Provide the URL to your (public) open agentic web site. It must contain the following:"
       },
       {
-        "id": "agent_interface",
+        "id": "agent_json",
         "level": "must",
-        "label": "Interface for users or agents to interact with the agent network",
+        "label": "Conforming agent network JSON file",
+        "doc": "rules",
+        "quote": "a publicly accessible conforming `.json` file that describes an agent network and its capabilities"
+      },
+      {
+        "id": "runtime",
+        "level": "must",
+        "label": "Runtime file",
+        "doc": "rules",
+        "quote": "a `runtime` file that can run the agent network in the browser"
+      },
+      {
+        "id": "interface",
+        "level": "must",
+        "label": "Interface to interact with the agent network",
         "doc": "rules",
         "quote": "an interface that allows users or agents to interact with the agent network"
       },
       {
         "id": "description",
-        "level": "should",
+        "level": "must",
         "label": "Text description",
         "doc": "rules",
         "quote": "Include a text description that should explain the features and functionality of your Project."
@@ -117,42 +149,21 @@
       {
         "id": "video",
         "level": "must",
-        "label": "Demonstration video",
+        "label": "Demonstration video under 2 minutes",
         "doc": "rules",
         "quote": "Include a demonstration video of your Project."
       },
       {
-        "id": "video_length",
-        "level": "should",
-        "label": "Video under two minutes",
-        "doc": "rules",
-        "quote": "should be less than two (2) minutes"
-      },
-      {
-        "id": "video_explains",
-        "level": "should",
-        "label": "Entrant explaining the Project in the video",
-        "doc": "rules",
-        "quote": "should include the Entrant explaining the Project"
-      },
-      {
-        "id": "video_hosting",
-        "level": "must",
-        "label": "Video public on YouTube",
-        "doc": "rules",
-        "quote": "must be uploaded to and made publicly visible on YouTube and a link to the video must be provided on the submission form on the Hackathon Website"
-      },
-      {
         "id": "screenshots",
         "level": "must",
-        "label": "Screenshots of the website",
+        "label": "Screenshots of website",
         "doc": "rules",
         "quote": "Provide one or more screenshots of your website."
       },
       {
-        "id": "optional_tools",
+        "id": "extra_tools",
         "level": "may",
-        "label": "Links to community tools or services (optional)",
+        "label": "Additional community tools or services (optional)",
         "doc": "rules",
         "quote": "Optional but encouraged: Entrants who build additional tools or services while creating their Project and share them with the community may describe and link them in their Submission."
       }
@@ -187,7 +198,77 @@
         ]
       },
       {
-        "item": "Entrant explaining the Project in the video",
+        "item": "Who may live where (countries and regions)",
+        "field": "eligibility",
+        "between": [
+          {
+            "doc": "overview",
+            "quote": "All countries/territories, excluding standard exceptions: Brazil, Crimea, Cuba, Iran, North Korea, Quebec, Russia"
+          },
+          {
+            "doc": "rules",
+            "quote": "and any other country which is comprehensively sanctioned by the U.S. Treasury"
+          }
+        ],
+        "readings": [
+          {
+            "doc": "overview",
+            "countries": {
+              "mode": "all_except",
+              "list": [
+                "BR",
+                "CU",
+                "IR",
+                "KP",
+                "RU"
+              ],
+              "subregions_excluded": [
+                "CA-QC",
+                "UA-43"
+              ],
+              "region_names": [
+                {
+                  "code": "CA-QC",
+                  "name": "Quebec"
+                },
+                {
+                  "code": "UA-43",
+                  "name": "Crimea"
+                }
+              ]
+            }
+          },
+          {
+            "doc": "rules",
+            "countries": {
+              "mode": "all_except",
+              "list": [
+                "BR",
+                "CU",
+                "IR",
+                "KP",
+                "RU"
+              ],
+              "subregions_excluded": [
+                "CA-QC",
+                "UA-43"
+              ],
+              "region_names": [
+                {
+                  "code": "CA-QC",
+                  "name": "Quebec"
+                },
+                {
+                  "code": "UA-43",
+                  "name": "Crimea"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "item": "Entrant explaining the project in the video",
         "field": "submission",
         "between": [
           {
@@ -202,12 +283,12 @@
         "readings": [
           {
             "doc": "overview",
-            "item_id": "video_explains",
+            "item_id": "video",
             "level": "must"
           },
           {
             "doc": "rules",
-            "item_id": "video_explains",
+            "item_id": "video",
             "level": "should"
           }
         ]
@@ -228,116 +309,20 @@
         "readings": [
           {
             "doc": "overview",
-            "item_id": "video_hosting",
+            "item_id": "video",
             "level": "must"
           },
           {
             "doc": "rules",
-            "item_id": "video_hosting",
+            "item_id": "video",
             "level": "must"
-          }
-        ]
-      },
-      {
-        "item": "Video length level",
-        "field": "submission",
-        "between": [
-          {
-            "doc": "rules",
-            "quote": "should be less than two (2) minutes"
-          },
-          {
-            "doc": "qa",
-            "quote": "(It must be under 2 minutes.)"
-          }
-        ],
-        "readings": [
-          {
-            "doc": "rules",
-            "item_id": "video_length",
-            "level": "should"
-          },
-          {
-            "doc": "qa",
-            "item_id": "video_length",
-            "level": "must"
-          }
-        ]
-      },
-      {
-        "item": "Excluded places",
-        "field": "eligibility",
-        "between": [
-          {
-            "doc": "overview",
-            "quote": "All countries/territories, excluding standard exceptions: Brazil, Crimea, Cuba, Iran, North Korea, Quebec, Russia"
-          },
-          {
-            "doc": "rules",
-            "quote": "any other country which is comprehensively sanctioned by the U.S. Treasury’s Office of Foreign Assets Control"
-          }
-        ],
-        "readings": [
-          {
-            "doc": "overview",
-            "countries": {
-              "mode": "all_except",
-              "list": [
-                "BR",
-                "CU",
-                "IR",
-                "KP",
-                "RU"
-              ],
-              "region_names": [
-                {
-                  "code": "CA-QC",
-                  "name": "Quebec"
-                },
-                {
-                  "code": "UA-43",
-                  "name": "Crimea"
-                }
-              ],
-              "subregions_excluded": [
-                "CA-QC",
-                "UA-43"
-              ]
-            }
-          },
-          {
-            "doc": "rules",
-            "countries": {
-              "mode": "all_except",
-              "list": [
-                "BR",
-                "CU",
-                "IR",
-                "KP",
-                "RU"
-              ],
-              "region_names": [
-                {
-                  "code": "CA-QC",
-                  "name": "Quebec"
-                },
-                {
-                  "code": "UA-43",
-                  "name": "Crimea"
-                }
-              ],
-              "subregions_excluded": [
-                "CA-QC",
-                "UA-43"
-              ]
-            }
           }
         ]
       }
     ],
     "precedence": {
       "doc": "rules",
-      "quote": "the terms and conditions of the Official Rules shall prevail."
+      "quote": "the terms and conditions of the Official Rules shall prevail"
     }
   }
 }

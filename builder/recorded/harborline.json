@@ -1,6 +1,6 @@
 {
   "model": "claude-haiku-5-5",
-  "recorded": "2026-11-30",
+  "recorded": "2026-12-08",
   "draft": {
     "call": {
       "title": "Harborline Climate Hack",
@@ -26,8 +26,12 @@
       }
     ],
     "eligibility": {
+      "age_of_majority": false,
       "age_on": "entry",
       "min_age": 18,
+      "team_min": 1,
+      "team_max": 4,
+      "new_projects_only": false,
       "countries": {
         "mode": "all_except",
         "list": [
@@ -36,10 +40,6 @@
           "CU",
           "IR",
           "KP"
-        ],
-        "subregions_excluded": [
-          "CA-QC",
-          "UA-43"
         ],
         "region_names": [
           {
@@ -50,14 +50,15 @@
             "code": "UA-43",
             "name": "Crimea"
           }
+        ],
+        "subregions_excluded": [
+          "CA-QC",
+          "UA-43"
         ]
       },
       "excluded_groups": [
         "Employees of the Harborline Foundation and members of their households"
       ],
-      "new_projects_only": false,
-      "team_min": 1,
-      "team_max": 4,
       "sources": [
         {
           "field": "age",
@@ -65,14 +66,14 @@
           "quote": "The Hackathon is open to individuals who are at least 18 years old at the time of entry, and to teams of up to four (4) such individuals."
         },
         {
-          "field": "countries",
-          "doc": "rules",
-          "quote": "The Hackathon is not open to residents of Brazil, the Canadian province of Quebec, Russia, Crimea, Cuba, Iran, North Korea, or any other country or region subject to comprehensive United States sanctions."
-        },
-        {
           "field": "team_size",
           "doc": "rules",
           "quote": "The Hackathon is open to individuals who are at least 18 years old at the time of entry, and to teams of up to four (4) such individuals."
+        },
+        {
+          "field": "countries",
+          "doc": "rules",
+          "quote": "The Hackathon is not open to residents of Brazil, the Canadian province of Quebec, Russia, Crimea, Cuba, Iran, North Korea, or any other country or region subject to comprehensive United States sanctions."
         },
         {
           "field": "excluded_groups",
@@ -83,9 +84,9 @@
     },
     "submission": [
       {
-        "id": "project_link",
+        "id": "working_project",
         "level": "must",
-        "label": "Link to working project, free to open until judging ends",
+        "label": "Link to working project",
         "doc": "rules",
         "quote": "Each entry must include: (a) a link to a working project that judges can open free of charge until judging ends; (b) a public code repository with an open source license; (c) a demonstration video of less than three (3) minutes, uploaded to YouTube and publicly visible; and (d) a written description."
       },
@@ -99,23 +100,23 @@
       {
         "id": "demo_video",
         "level": "must",
-        "label": "Demo video under 3 minutes on YouTube, publicly visible",
+        "label": "Demo video under 3 minutes on YouTube",
         "doc": "rules",
         "quote": "Each entry must include: (a) a link to a working project that judges can open free of charge until judging ends; (b) a public code repository with an open source license; (c) a demonstration video of less than three (3) minutes, uploaded to YouTube and publicly visible; and (d) a written description."
       },
       {
-        "id": "narration",
-        "level": "should",
-        "label": "Entrant explaining the project in the video",
-        "doc": "rules",
-        "quote": "The video should include the entrant explaining the project."
-      },
-      {
-        "id": "description",
+        "id": "written_description",
         "level": "must",
         "label": "Written description",
         "doc": "rules",
         "quote": "Each entry must include: (a) a link to a working project that judges can open free of charge until judging ends; (b) a public code repository with an open source license; (c) a demonstration video of less than three (3) minutes, uploaded to YouTube and publicly visible; and (d) a written description."
+      },
+      {
+        "id": "video_explanation",
+        "level": "should",
+        "label": "Entrant explaining the project in video",
+        "doc": "rules",
+        "quote": "The video should include the entrant explaining the project."
       }
     ],
     "conflicts": [
@@ -163,7 +164,7 @@
         "readings": [
           {
             "doc": "overview",
-            "age_on": "deadline"
+            "age_of_majority": true
           },
           {
             "doc": "rules",
@@ -173,7 +174,7 @@
         ]
       },
       {
-        "item": "Where entrants may live",
+        "item": "Countries where entrants may live",
         "field": "eligibility",
         "between": [
           {
@@ -203,10 +204,6 @@
                 "IR",
                 "KP"
               ],
-              "subregions_excluded": [
-                "CA-QC",
-                "UA-43"
-              ],
               "region_names": [
                 {
                   "code": "CA-QC",
@@ -216,13 +213,17 @@
                   "code": "UA-43",
                   "name": "Crimea"
                 }
+              ],
+              "subregions_excluded": [
+                "CA-QC",
+                "UA-43"
               ]
             }
           }
         ]
       },
       {
-        "item": "Video shows entrant explaining project",
+        "item": "Entrant explaining the project in video",
         "field": "submission",
         "between": [
           {
@@ -237,12 +238,12 @@
         "readings": [
           {
             "doc": "overview",
-            "item_id": "narration",
+            "item_id": "video_explanation",
             "level": "must"
           },
           {
             "doc": "rules",
-            "item_id": "narration",
+            "item_id": "video_explanation",
             "level": "should"
           }
         ]
