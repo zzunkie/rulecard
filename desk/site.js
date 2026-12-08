@@ -120,7 +120,8 @@ export class AssistantMount {
       asked.textContent = `Asked: “${reply.asked.trim()}”`;
       const text = document.createElement("p");
       text.className = "site-reply-text";
-      text.textContent = reply.replied.replace(/\*\*(.+?)\*\*/g, "$1").trim();
+      // Markdown emphasis and code marks would show as raw characters in plain text.
+      text.textContent = reply.replied.replace(/\*\*(.+?)\*\*/g, "$1").replace(/`([^`\n]+)`/g, "$1").trim();
       item.append(head, asked, text);
       box.append(item);
     }
