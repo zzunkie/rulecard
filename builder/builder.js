@@ -71,7 +71,7 @@ export const Builder = {
       document.querySelector("#slug").value = FIRST_EXAMPLE;
       Builder.loadRecorded(first.recorded, false);
       const note = document.querySelector("#example-note");
-      note.textContent = `These are the differences the assistant found between the ${first.title}'s overview and Official Rules, from the draft it saved. To make a Rulecard for your own call, paste its documents under Your documents below.`;
+      note.textContent = `These are the differences the assistant found when it read the ${first.title}'s overview, Official Rules and office hour Q&A, from the draft it saved. To make a Rulecard for your own call, paste its documents under Your documents below.`;
       note.hidden = false;
     }
   },
