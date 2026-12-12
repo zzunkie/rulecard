@@ -16,6 +16,11 @@
       <nav class="suite" aria-label="Rulecard sites"><a href="{desk_url}" aria-current="page">Rulecard Desk <span>for applicants</span></a><a href="{builder_url}">Rulecard Builder <span>for organizers</span></a><a class="aside" href="{lab_url}">Interop Lab: spec checks</a></nav>
       <h1>Rulecard Desk</h1>
       <p class="lede">Compare hackathons, grants and challenges in one table, with eligibility, deadlines in your time zone and submission rules quoted from each call's Rulecard. Organizers can build one with <a href="{builder_url}">Rulecard Builder</a>.</p>
+      <div class="case">
+        <h2>Example difference: the Harborline deadline</h2>
+        <p>The overview of the Harborline Climate Hack, a fictional example call, says “Deadline: Feb 1, 2027 @ 11:45pm EST”. Its Official Rules say the hackathon “ends on February 1, 2027 at 5:00 PM Eastern Time” and prevail over the website, so an entry sent at 6:00 PM is late. Its row in the table gives that 5:00 PM deadline in your time zone.</p>
+        <p><a href="{harborline_url}">See both documents</a> · <a href="{builder_url}?example=harborline">Review the difference in Rulecard Builder</a></p>
+      </div>
     </header>
 
     <main class="layout">
@@ -103,6 +108,7 @@
         <details class="example-answer" open>
           <summary>A recorded answer from four call sites</summary>
           <p class="note">Asked on 9 December 2026 using claude-haiku-5-5, with the form set to 18, Germany, final year of high school, team of 3, new project and no organizer or sponsor link. One request was approved to each call's site: rulecard-agenticweb.vercel.app, rulecard-hackout.vercel.app, rulecard-teensinai.vercel.app and rulecard-harborline.vercel.app. Each site's rules_desk agent called eligibility_officer and submission_officer, skipping dates_officer.</p>
+          <p class="note" id="since-recorded" hidden></p>
           <p class="example-q">“Three of us, all 18 and in our last year of high school in Germany, want to enter with a new project and narrate the demo video with a text-to-speech voice. Which calls can we enter, and is that voice allowed?”</p>
           <div class="example-a">
             <p><strong>Summary:</strong> Open Agentic Web Challenge: yes, you can enter, and a text-to-speech narration is allowed. HackOut! 2027: yes, if all three of you are still enrolled in high school on January 31, 2027, and the narration is not addressed by the rules. Teens in AI Global Challenge 2027: the documents do not settle whether 18-year-olds can enter, and the narration is not addressed. Harborline Climate Hack (a fictional example call): yes, you can enter, and a text-to-speech voice is not prohibited.</p>

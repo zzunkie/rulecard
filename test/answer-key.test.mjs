@@ -106,3 +106,37 @@ test("age of majority comes from the reference list where the country is listed"
   assert.equal(at({ country: "US", subregion: "US-CO" }), E);
   assert.equal(at({ country: "NG", subregion: undefined }), Q); // not listed
 });
+
+// Judging opens on 12 January 2027 at 03:00 in Seoul. By then the challenge has closed and
+// HackOut! 2027 has closed to new registrations, so neither may show "Yes".
+const JUDGING = { today: "2027-01-12T03:00:00+09:00" };
+const onJudgingDay = (slug) => evaluateCall(cards[slug], profiles.P6, JUDGING);
+
+test("judging day: a closed call and a call closed to new registrations are not eligible", () => {
+  assert.equal(onJudgingDay("agenticweb").verdict, N);
+  assert.equal(onJudgingDay("agenticweb").entry.state, "closed");
+  assert.equal(onJudgingDay("hackout").verdict, N);
+  assert.equal(onJudgingDay("hackout").entry.state, "registration_closed");
+  assert.deepEqual(failed(onJudgingDay("hackout")), ["entry_window"]);
+  assert.equal(onJudgingDay("teensinai").verdict, Q);
+  assert.equal(onJudgingDay("harborline").verdict, E);
+});
+
+test("before HackOut! registration closes: yes, with the enrollment condition and the registration deadline", () => {
+  const r = evaluateCall(cards.hackout, profiles.P6, { today: "2026-12-13T12:00:00+09:00" });
+  assert.equal(r.verdict, E);
+  assert.equal(r.conditions[0], "If you stay enrolled in high school through January 31, 2027.");
+  assert.match(r.conditions[1], /^Register before January 1, 2027/);
+});
+
+test("a preview of who the rules admit leaves the dates out", () => {
+  assert.equal(evaluateCall(cards.agenticweb, profiles.P6, { ...JUDGING, window: false }).verdict, E);
+});
+
+test("documents that disagree on the deadline, with one reading passed: needs check", () => {
+  const card = structuredClone(cards.harborline);
+  for (const c of card.conflicts) if (c.field === "deadlines") c.status = "open";
+  const r = evaluateCall(card, profiles.P1, { today: "2027-02-01T18:00:00-05:00" });
+  assert.equal(r.entry.state, "unsettled");
+  assert.equal(r.verdict, Q);
+});

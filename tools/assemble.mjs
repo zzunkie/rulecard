@@ -184,7 +184,7 @@ cpSync(join(root, "lib"), join(desk, "lib"), { recursive: true });
 cpSync(join(root, "runtime"), join(desk, "runtime"), { recursive: true });
 cpSync(join(root, "templates", "assistant.css"), join(desk, "assistant.css"));
 // The three app sites link to each other from the tabs at the top of each page.
-const suiteLinks = (file) => writeFileSync(file, readFileSync(file, "utf8").replaceAll("{desk_url}", config.desk).replaceAll("{builder_url}", config.builder).replaceAll("{lab_url}", config.lab));
+const suiteLinks = (file) => writeFileSync(file, readFileSync(file, "utf8").replaceAll("{desk_url}", config.desk).replaceAll("{builder_url}", config.builder).replaceAll("{lab_url}", config.lab).replaceAll("{harborline_url}", config.calls.harborline || config.desk));
 suiteLinks(join(desk, "index.html"));
 writeFileSync(join(desk, "calls.json"), JSON.stringify(deskCalls, null, 2) + "\n");
 writeFileSync(join(desk, `${DESK_NETWORK}.hocon`), deskHocon(deskCalls));
@@ -204,6 +204,8 @@ cpSync(join(root, "desk", "styles.css"), join(builder, "styles.css"));
 cpSync(join(root, "desk", "examples.json"), join(builder, "applicants.json"));
 cpSync(join(root, "lib"), join(builder, "lib"), { recursive: true });
 cpSync(join(root, "runtime"), join(builder, "runtime"), { recursive: true });
+// The download's check_quote files (builder/builder.js, QUOTE_CHECK_FILES).
+cpSync(join(root, "callsite"), join(builder, "callsite"), { recursive: true });
 cpSync(join(root, "templates", "assistant.css"), join(builder, "assistant.css"));
 const examples = {};
 for (const slug of Object.keys(config.calls)) {

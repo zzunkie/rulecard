@@ -2,7 +2,7 @@
 // visitor's situation in this browser. Nothing about the visitor is sent anywhere.
 // site-actions.js imports Desk from this file, so keep the URL the page uses.
 
-import { evaluateCall } from "./lib/eligibility.js";
+import { evaluateCall, entryStatus } from "./lib/eligibility.js";
 import { describeDeadline } from "./lib/time.js";
 import { COUNTRY_CODES } from "./lib/countries.js";
 
@@ -117,6 +117,7 @@ export const Desk = {
       url,
       title: listed.find((c) => c.url === url)?.title || new URL(url).host,
       status: "waiting",
+      listed: listed.some((c) => c.url === url),
       slot: Object.keys(slots).find((slot) => slots[slot] === url) || null,
     }));
     Desk.fillForm();
@@ -295,6 +296,19 @@ export const Desk = {
     const table = document.querySelector("#calls-table");
     table.querySelectorAll("tbody").forEach((b) => b.remove());
     for (const call of Desk.calls) table.append(Desk.renderCall(call));
+    Desk.sinceRecorded();
+  },
+
+  // The recorded answer below the chat was asked on 9 December 2026. Under it, name the
+  // listed calls whose entry has closed since, with the same calculation as the table.
+  sinceRecorded() {
+    const note = document.querySelector("#since-recorded");
+    if (!note) return;
+    const changed = Desk.calls.filter((c) => c.listed && c.status === "ready")
+      .map((c) => ({ title: c.data.card.call.title, entry: entryStatus(c.data.card) }))
+      .filter((c) => c.entry.state !== "open");
+    note.hidden = !changed.length;
+    note.textContent = changed.length ? `Since this answer was recorded: ${changed.map((c) => `${c.title}: ${c.entry.text}`).join(" ")} The table above uses today's date.` : "";
   },
 
   renderCall(call) {
@@ -325,10 +339,11 @@ export const Desk = {
     const toggle = el("button", { type: "button", class: "link", "aria-expanded": "false", "aria-controls": detailId, text: "Sources and details" });
 
     const reason = Desk.summary(result);
+    const pub = Desk.publisher(call);
     const main = el("tr", { class: "main" },
       el("th", { scope: "row", "data-label": "Call" },
         el("a", { class: "call-title", href: call.data.official, target: "_blank", rel: "noopener", text: card.call.title }),
-        el("span", { class: "host", text: card.call.unofficial ? `${card.call.organizer} · unofficial Rulecard at ${host}` : card.call.fictional ? `${card.call.organizer} · fictional example at ${host}` : `${card.call.organizer} · ${host}` }),
+        el("span", { class: "host", text: pub.line }),
         toggle),
       el("td", { "data-label": "Can you enter?" },
         el("span", { class: `verdict ${result.verdict}`, text: VERDICT_WORDS[result.verdict] }),
@@ -339,7 +354,8 @@ export const Desk = {
       el("td", { "data-label": "Deadline (your time zone)" },
         due ? el("span", { class: "when", text: Desk.formatDate(deadline.at, zone) }) : el("span", { text: "Not stated" }),
         due ? el("span", { text: Desk.formatTime(deadline.at, zone) }) : null,
-        due ? el("span", { class: "sub", text: due.passed ? "Closed" : `${due.days_left} days left` }) : null),
+        due ? el("span", { class: "sub", text: due.passed ? "Closed" : result.entry?.state === "registration_closed" ? `Registered teams only · ${due.days_left} days left` : `${due.days_left} days left` }) : null,
+        result.entry?.state === "open" && result.entry.deadline && result.entry.deadline !== deadline ? el("span", { class: "sub", text: `Register by ${Desk.formatDate(result.entry.deadline.at, zone)} ${Desk.formatTime(result.entry.deadline.at, zone)}` }) : null),
       el("td", { "data-label": "What to submit" },
         items.length
           ? el("ul", { class: "items" }, shownItems.map((i) => el("li", { class: `level-${i.level}`, text: i.level === "must" ? (i.label || i.detail) : `${LEVEL_WORDS[i.level]}: ${i.label || i.detail}` })))
@@ -347,7 +363,7 @@ export const Desk = {
         shownItems.length < items.length ? el("span", { class: "sub", text: `${items.length - shownItems.length} more under Sources and details` }) : null),
       el("td", { "data-label": "Organizer's documents" },
         el("span", { class: open.length ? "warn" : "", text: conflicts.length ? `${conflicts.length} ${conflicts.length === 1 ? "difference" : "differences"}` : "Consistent" }),
-        conflicts.length ? el("span", { class: "sub", text: open.length ? (card.call.unofficial ? `${open.length} not settled by the documents` : `${open.length} not decided by the organizer`) : Desk.precedenceLine(card, docTitle) } ) : null),
+        conflicts.length ? el("span", { class: "sub", text: open.length ? (pub.kind === "unofficial" || pub.kind === "unconfirmed" ? `${open.length} not settled by the documents` : `${open.length} not decided by the organizer`) : Desk.precedenceLine(card, docTitle, pub) } ) : null),
     );
 
     const detail = el("tr", { class: "detail", id: detailId, hidden: true }, el("td", { colspan: "5" }, Desk.renderDetail(call, result, docTitle, zone)));
@@ -369,9 +385,24 @@ export const Desk = {
     return [...result.conditions.map((c) => (c.endsWith(".") ? c : `With ${c}.`)), ...(result.basis || [])].join(" ");
   },
 
-  precedenceLine(card, docTitle) {
+  precedenceLine(card, docTitle, pub) {
     const stated = card.precedence?.stated_in;
-    return stated ? `Governed by ${docTitle(stated)}` : "Settled by the organizer";
+    return stated ? `Governed by ${docTitle(stated)}` : pub?.kind === "unconfirmed" ? "Settled by the Rulecard's publisher" : "Settled by the organizer";
+  },
+
+  // Who made a call's Rulecard, as far as the desk can tell. A card is taken at its word
+  // when it says it is unofficial or a fictional example. Otherwise it counts as the
+  // organizer's only when it is served from the site its official page is on.
+  publisher(call) {
+    const { card } = call.data;
+    const host = new URL(call.url).host;
+    if (card.call.unofficial) return { kind: "unofficial", by: `${card.call.unofficial.publisher}, not the organizer`, line: `${card.call.organizer} · unofficial Rulecard at ${host}` };
+    if (card.call.fictional) return { kind: "fictional", by: "the Rulecard project, for a fictional example call", line: `${card.call.organizer} · fictional example at ${host}` };
+    const strip = (h) => h.replace(/^www\./, "");
+    const own = strip(new URL(call.url).hostname);
+    const official = strip(new URL(call.data.official).hostname);
+    if (own === official || own.endsWith(`.${official}`) || official.endsWith(`.${own}`)) return { kind: "organizer", by: "the organizer", line: `${card.call.organizer} · ${host}` };
+    return { kind: "unconfirmed", by: `the site at ${host}, which is not the official page's site (${official}), so it is not confirmed as the organizer`, line: `Names ${card.call.organizer} · Rulecard at ${host}, not on ${official}` };
   },
 
   formatDate(at, zone) {
@@ -395,7 +426,7 @@ export const Desk = {
 
     const eligibility = el("div", { class: "block" }, el("h3", { text: "Who can enter" }));
     if (result.readings.length && result.checks.some((c) => c.id === "documents_disagree")) {
-      eligibility.append(el("p", { class: "warn", text: result.checks[0].text }));
+      eligibility.append(el("p", { class: "warn", text: result.checks.find((c) => c.id === "documents_disagree").text }));
       eligibility.append(el("ul", { class: "readings" }, result.readings.map((r) => el("li", {},
         el("span", { class: `verdict ${r.verdict}`, text: `${docTitle(r.from[0].doc)}: ${VERDICT_WORDS[r.verdict]}${r.verdict === "eligible" && r.conditions.length ? `, with ${r.conditions.join(" and ")}` : ""}` }),
         quote(r.from[0])))));

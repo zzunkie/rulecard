@@ -104,7 +104,11 @@
       "levels": [
         "high_school",
         "high_school_senior"
-      ]
+      ],
+      "conditions": {
+        "high_school": "you stay enrolled in high school through January 31, 2027",
+        "high_school_senior": "you stay enrolled in high school through January 31, 2027"
+      }
     },
     "team_size": {
       "min": 2,

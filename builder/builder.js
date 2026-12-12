@@ -7,6 +7,17 @@ import { buildBundle, checkCard } from "./lib/rulecard-build.js";
 import { evaluateCall } from "./lib/eligibility.js";
 import { makeZip } from "./lib/zip.js";
 
+// What a downloaded Rulecard needs for check_quote, as the project's own call sites serve
+// it: the page action, the action bridge other sites load (with the runtime files the
+// bridge imports) and the shared read. Each pair is [path in the download, path here].
+const QUOTE_CHECK_FILES = [
+  ["site-actions.js", "callsite/site-actions.js"],
+  ["quote-check.js", "callsite/quote-check.js"],
+  ["bridge/bridge-actions.js", "callsite/bridge-actions.js"],
+  ["bridge/action-bridge.html", "bridge/action-bridge.html"],
+  ...["action-bridge.js", "action-transport.js", "actions.js", "form-actions.js", "discovered-actions.js", "trusted-types.js", "web-crypto.js", "LICENSE.txt"].map((f) => [`runtime/${f}`, `runtime/${f}`]),
+];
+
 const DOCS_KEY = "rulecard-builder-docs-v1";
 const VERDICT_WORDS = { eligible: "Yes", not_eligible: "No", needs_check: "Needs check" };
 const LEVEL_WORDS = { must: "Required", should: "Recommended", may: "Optional" };
@@ -60,18 +71,23 @@ export const Builder = {
       document.querySelector(".doc-editor:last-child input")?.focus();
     });
     document.querySelector("#ask-draft").addEventListener("click", Builder.askForDraft);
-    document.querySelector("#download").addEventListener("click", Builder.download);
+    document.querySelector("#download").addEventListener("click", () => Builder.download().catch((error) => { document.querySelector("#publish-status").textContent = `Download failed: ${error.message}`; }));
     document.querySelector("#slug").addEventListener("input", () => Builder.renderPublish());
     // A first visit opens on this challenge's own documents and the draft the assistant saved for
-    // them, so the differences are the first thing on the page.
-    const first = Builder.examples[FIRST_EXAMPLE];
-    if (!stored && first?.recorded) {
+    // them, so the differences are the first thing on the page. ?example=<slug> opens another
+    // example's saved draft, as the desk's link to Harborline does.
+    const asked = new URLSearchParams(location.search).get("example");
+    const slug = Builder.examples[asked]?.recorded ? asked : stored ? null : FIRST_EXAMPLE;
+    const first = slug && Builder.examples[slug];
+    if (first?.recorded) {
       Builder.docs = first.documents.map((d) => ({ ...d }));
       Builder.renderDocs();
-      document.querySelector("#slug").value = FIRST_EXAMPLE;
+      document.querySelector("#slug").value = slug;
       Builder.loadRecorded(first.recorded, false);
       const note = document.querySelector("#example-note");
-      note.textContent = `The assistant read the ${first.title}'s overview, Official Rules and office hour Q&A; these are the differences it found between the overview and the Official Rules, from the draft it saved. To make a Rulecard for your own call, paste its documents under Your documents below.`;
+      note.textContent = slug === FIRST_EXAMPLE
+        ? `The assistant read the ${first.title}'s overview, Official Rules and office hour Q&A; these are the differences it found between the overview and the Official Rules, from the draft it saved. To make a Rulecard for your own call, paste its documents under Your documents below.`
+        : `The assistant read the ${first.title}'s documents; these are the differences it found, from the draft it saved. To make a Rulecard for your own call, paste its documents under Your documents below.`;
       note.hidden = false;
     }
   },
@@ -294,7 +310,7 @@ export const Builder = {
     return el("div", {}, el("h4", { text: "Example applicants" }),
       el("table", { class: "samples" },
         el("tbody", {}, Object.values(Builder.applicants).map((p) => {
-          const result = evaluateCall(card, p);
+          const result = evaluateCall(card, p, { window: false });
           return el("tr", {}, el("td", { text: p.label }), el("td", {}, el("span", { class: `verdict ${result.verdict}`, text: VERDICT_WORDS[result.verdict] })));
         }))));
   },
@@ -305,17 +321,22 @@ export const Builder = {
     const name = `${card.call.slug}_rulecard`;
     const docs = Object.fromEntries(Builder.draftDocs.map((d) => [d.id, d.text]));
     const problems = checkCard(card, docs);
-    document.querySelector("#publish-files").replaceChildren(...["agent-manifest.json", `${name}.network.json`, "links.json", "rulecard.json", ...card.documents.map((d) => d.file), "vercel.json", "_headers"].map((f) => el("li", {}, el("code", { text: f }))));
+    document.querySelector("#publish-files").replaceChildren(...["agent-manifest.json", `${name}.network.json`, "links.json", "rulecard.json", ...card.documents.map((d) => d.file), "quote-check.js, site-actions.js, bridge/ and runtime/ (check_quote)", "vercel.json", "_headers"].map((f) => el("li", {}, el("code", { text: f }))));
     document.querySelector("#publish-address").textContent = `https://organizer.example/call/${name}`;
     const status = document.querySelector("#publish-status");
     status.textContent = problems.length ? `Fix before publishing: ${problems.join("; ")}` : "";
     document.querySelector("#download").disabled = problems.length > 0;
   },
 
-  download() {
+  async download() {
     const card = Builder.card();
     const docs = Object.fromEntries(Builder.draftDocs.map((d) => [d.id, d.text]));
-    const bundle = buildBundle(card, docs);
+    const bundle = buildBundle(card, docs, { quoteCheck: true });
+    const shared = await Promise.all(QUOTE_CHECK_FILES.map(async ([name, from]) => {
+      const response = await fetch(new URL(from, import.meta.url));
+      if (!response.ok) throw new Error(`${from}: HTTP ${response.status}`);
+      return { name, text: await response.text() };
+    }));
     const json = (v) => JSON.stringify(v, null, 2) + "\n";
     const files = [
       { name: "agent-manifest.json", text: json(bundle.manifest) },
@@ -326,6 +347,8 @@ export const Builder = {
       // Static hosts read these and send the CORS header other sites need.
       { name: "vercel.json", text: json({ headers: [{ source: "/(.*)", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] }] }) },
       { name: "_headers", text: "/*\n  Access-Control-Allow-Origin: *\n" },
+      ...shared,
+      { name: "bridge/agent-manifest.json", text: json({ networks: [{ name: bundle.name }], actions: { version: 1, module: "./bridge-actions.js" } }) },
     ];
     const blob = new Blob([makeZip(files.map((f) => ({ name: `${card.call.slug}/${f.name}`, text: f.text })))], { type: "application/zip" });
     const link = el("a", { href: URL.createObjectURL(blob), download: `${card.call.slug}-rulecard.zip` });

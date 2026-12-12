@@ -12,7 +12,7 @@ Every value that comes from a document carries a `source` with the document id a
 | `call` | `slug`, `title`, `organizer`, `kind` (such as `hackathon` or `grant`), `official_page`, `sample_queries`, optional `article` (`""` for a title that takes no "the"), optional `fictional` (`true` for a fictional example call, so callers label it as one), and optional `unofficial` for a card not published by the organizer (see below) |
 | `documents` | The call's documents: `id`, `title`, `file` (relative path) and optional `rank` (higher is shown first on the call page) |
 | `precedence` | Which document governs when documents differ: `stated_in` (the document that says so), `quote`, and `chosen_by_organizer` (true when no document says it and the organizer chose). `null` when nothing governs |
-| `deadlines` | `id`, `label`, `at` (ISO 8601 with the UTC offset), `tz` (IANA time zone) and `source` |
+| `deadlines` | `id`, `label`, `at` (ISO 8601 with the UTC offset), `tz` (IANA time zone) and `source`. Readers treat the call as closed after the `submission` deadline (or the last one), and as closed to new entrants after `registration_closes` |
 | `eligibility` | See below |
 | `submission` | What an entry includes: `id`, `level` (`must`, `should` or `may`), `label`, `detail` and `sources` |
 | `judging`, `prizes` | Optional: criteria with weights, prizes with amount, currency and count |
@@ -47,7 +47,7 @@ Each conflict lists the documents that disagree on one rule:
 
 ## Unofficial cards
 
-Anyone can make a Rulecard for a call from its public documents, as `calls/agenticweb/`, `calls/hackout/` and `calls/teensinai/` do for three Devpost hackathons. `call.unofficial` holds `publisher`, `note`, `read_at`, an optional `kicker` (the line above the title on the call page), an optional `differences` (how the page says differences are handled, such as by a precedence clause) and `sources` (each with `doc`, `title`, `url` and optional `part`). Both the call page and its agents state who built the card and that the organizer did not publish or review it, and the page links to each source. Conflicts are marked `resolved` only when a precedence clause in the documents settles them; otherwise they remain `open`.
+Anyone can make a Rulecard for a call from its public documents, as `calls/agenticweb/`, `calls/hackout/` and `calls/teensinai/` do for three Devpost hackathons. `call.unofficial` holds `publisher`, `note`, `read_at`, an optional `kicker` (the line above the title on the call page), an optional `differences` (how the page says differences are handled, such as by a precedence clause) and `sources` (each with `doc`, `title`, `url` and optional `part`). Both the call page and its agents state who built the card and that the organizer did not publish or review it, and the page links to each source. Conflicts are marked `resolved` only when a precedence clause in the documents settles them; otherwise they remain `open`. Rulecard Desk counts a card as the organizer's only when it is served from the site of the card's official page; a card from another site that does not say it is unofficial or fictional is shown as not confirmed.
 
 ## Published files
 
@@ -57,4 +57,4 @@ Anyone can make a Rulecard for a call from its public documents, as `calls/agent
 - `agent-manifest.json`: the spec's manifest, with the card also inlined under `rulecard.data`, so other origins can read it from the file that the spec says to serve with CORS.
 - `links.json`.
 
-Rulecard Builder produces the same files in the browser and offers them as one zip.
+Rulecard Builder produces the same files in the browser and offers them as one zip, with the `check_quote` action the project's call sites serve: `quote-check.js` and `site-actions.js`, and the action bridge other sites load (`bridge/`, with the runtime files it imports under `runtime/`).

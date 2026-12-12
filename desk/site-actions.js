@@ -6,6 +6,7 @@
 
 import { Desk } from "./desk.js";
 import { wallClock } from "./lib/time.js";
+import { entryStatus } from "./lib/eligibility.js";
 import { majorityAge, MAJORITY_SOURCE } from "./lib/majority.js";
 
 class SiteActions {
@@ -18,7 +19,7 @@ class SiteActions {
   static getCallsAction() {
     return {
       name: "get_calls",
-      description: "Read the calls listed on this page: each call's title, organizer, who made its Rulecard, Rulecard tool name, official page and official dates. Call it before asking a Rulecard, to know which tool belongs to which call.",
+      description: "Read the calls listed on this page: each call's title, organizer, who made its Rulecard, Rulecard tool name, official page, official dates and entry_status, which says whether the call is open today, closed, or closed to new registrations. Call it before asking a Rulecard, to know which tool belongs to which call.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: SiteActions.getCalls,
@@ -32,12 +33,13 @@ class SiteActions {
         return {
           title: card?.call.title || call.title,
           organizer: card?.call.organizer || null,
-          rulecard_by: card ? (card.call.unofficial ? `${card.call.unofficial.publisher}, not the organizer` : card.call.fictional ? "the Rulecard project, for a fictional example call" : "the organizer") : null,
+          rulecard_by: card ? Desk.publisher(call).by : null,
           rulecard_tool: call.slot || call.url.split("/").pop(),
           rulecard_url: call.url,
           official_page: call.data?.official || null,
           read_on_page: call.status === "ready",
           dates: (card?.deadlines || []).map((d) => ({ label: d.label || d.id, at: d.at, time_zone: d.tz })),
+          entry_status: card ? (({ state, text }) => ({ state, note: text }))(entryStatus(card)) : null,
         };
       }),
     };
