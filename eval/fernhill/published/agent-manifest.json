@@ -270,5 +270,13 @@
       ],
       "updated_at": "2026-12-01T12:31:26.026Z"
     }
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "check_quote"
+    ]
   }
 }

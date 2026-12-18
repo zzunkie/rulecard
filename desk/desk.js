@@ -91,6 +91,13 @@ async function loadRulecard(url) {
   };
 }
 
+// A listed call's Rulecard comes in calls.json, built from the same file as the call's
+// own site, so the desk contacts no other site before the visitor asks (spec §3.2).
+function listedRulecard({ url, card }) {
+  const { folder, name } = parseRulecardUrl(url);
+  return { url, folder, network: name, card, cardUrl: new URL("rulecard.json", folder).href, official: new URL(card.call.official_page || "./", folder).href };
+}
+
 export const Desk = {
   calls: [], // [{url, title, status: "waiting"|"loading"|"ready"|"failed", data, error}]
   profile: {},
@@ -113,13 +120,18 @@ export const Desk = {
     const added = store.get(ADDED_KEY, []);
     const urls = [...listed.map((c) => c.url), ...added.filter((u) => !listed.some((c) => c.url === u))];
     const slots = store.get(SLOT_KEY, {});
-    Desk.calls = urls.map((url) => ({
-      url,
-      title: listed.find((c) => c.url === url)?.title || new URL(url).host,
-      status: "waiting",
-      listed: listed.some((c) => c.url === url),
-      slot: Object.keys(slots).find((slot) => slots[slot] === url) || null,
-    }));
+    Desk.calls = urls.map((url) => {
+      const entry = listed.find((c) => c.url === url);
+      const data = entry?.card ? listedRulecard(entry) : null;
+      return {
+        url,
+        title: entry?.title || new URL(url).host,
+        status: data ? "ready" : "waiting",
+        data,
+        listed: Boolean(entry),
+        slot: Object.keys(slots).find((slot) => slots[slot] === url) || null,
+      };
+    });
     Desk.fillForm();
     const examples = await Desk.fillExamples();
     // A first visit shows the applicant in the recorded answer, so the table and the
@@ -127,8 +139,8 @@ export const Desk = {
     const first = examples?.P6 || examples?.P2;
     if (!stored && first) Desk.showExample(first);
     Desk.render();
-    // The listed calls are read at once: their Rulecards are public files.
-    Desk.readAll(Desk.calls);
+    // Calls the visitor added on an earlier visit are read again from their sites.
+    Desk.readAll(Desk.calls.filter((call) => call.status !== "ready"));
     document.querySelector("#profile").addEventListener("input", Desk.onProfileInput);
     document.querySelector("#zone").addEventListener("input", (event) => {
       Desk.zoneSetting = event.target.value;

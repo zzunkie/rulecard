@@ -4,19 +4,13 @@
 
 import { checkDraft, draftToCard } from "./lib/draft.js";
 import { buildBundle, checkCard } from "./lib/rulecard-build.js";
+import { callPage } from "./lib/call-page.js";
 import { evaluateCall } from "./lib/eligibility.js";
 import { makeZip } from "./lib/zip.js";
 
-// What a downloaded Rulecard needs for check_quote, as the project's own call sites serve
-// it: the page action, the action bridge other sites load (with the runtime files the
-// bridge imports) and the shared read. Each pair is [path in the download, path here].
-const QUOTE_CHECK_FILES = [
-  ["site-actions.js", "callsite/site-actions.js"],
-  ["quote-check.js", "callsite/quote-check.js"],
-  ["bridge/bridge-actions.js", "callsite/bridge-actions.js"],
-  ["bridge/action-bridge.html", "bridge/action-bridge.html"],
-  ...["action-bridge.js", "action-transport.js", "actions.js", "form-actions.js", "discovered-actions.js", "trusted-types.js", "web-crypto.js", "LICENSE.txt"].map((f) => [`runtime/${f}`, `runtime/${f}`]),
-];
+// The runtime's sandbox worker runs coded tools, so it gets no network and no scripts
+// but its own, as on the project's call sites.
+const SANDBOX_CSP = "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'";
 
 const DOCS_KEY = "rulecard-builder-docs-v1";
 const VERDICT_WORDS = { eligible: "Yes", not_eligible: "No", needs_check: "Needs check" };
@@ -321,7 +315,7 @@ export const Builder = {
     const name = `${card.call.slug}_rulecard`;
     const docs = Object.fromEntries(Builder.draftDocs.map((d) => [d.id, d.text]));
     const problems = checkCard(card, docs);
-    document.querySelector("#publish-files").replaceChildren(...["agent-manifest.json", `${name}.network.json`, "links.json", "rulecard.json", ...card.documents.map((d) => d.file), "quote-check.js, site-actions.js, bridge/ and runtime/ (check_quote)", "vercel.json", "_headers"].map((f) => el("li", {}, el("code", { text: f }))));
+    document.querySelector("#publish-files").replaceChildren(...["index.html, site.js, page.css and assistant.css (the call page and its assistant)", "agent-manifest.json", `${name}.network.json`, "links.json", "rulecard.json", ...card.documents.map((d) => d.file), "quote-check.js, site-actions.js and bridge/ (check_quote)", "runtime/", "vercel.json", "_headers"].map((f) => el("li", {}, el("code", { text: f }))));
     document.querySelector("#publish-address").textContent = `https://organizer.example/call/${name}`;
     const status = document.querySelector("#publish-status");
     status.textContent = problems.length ? `Fix before publishing: ${problems.join("; ")}` : "";
@@ -331,25 +325,12 @@ export const Builder = {
   async download() {
     const card = Builder.card();
     const docs = Object.fromEntries(Builder.draftDocs.map((d) => [d.id, d.text]));
-    const bundle = buildBundle(card, docs, { quoteCheck: true });
-    const shared = await Promise.all(QUOTE_CHECK_FILES.map(async ([name, from]) => {
-      const response = await fetch(new URL(from, import.meta.url));
-      if (!response.ok) throw new Error(`${from}: HTTP ${response.status}`);
-      return { name, text: await response.text() };
-    }));
-    const json = (v) => JSON.stringify(v, null, 2) + "\n";
-    const files = [
-      { name: "agent-manifest.json", text: json(bundle.manifest) },
-      { name: `${bundle.name}.network.json`, text: json(bundle.network) },
-      { name: "links.json", text: json(bundle.links) },
-      { name: "rulecard.json", text: json(card) },
-      ...card.documents.map((d) => ({ name: d.file, text: docs[d.id].trim() + "\n" })),
-      // Static hosts read these and send the CORS header other sites need.
-      { name: "vercel.json", text: json({ headers: [{ source: "/(.*)", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] }] }) },
-      { name: "_headers", text: "/*\n  Access-Control-Allow-Origin: *\n" },
-      ...shared,
-      { name: "bridge/agent-manifest.json", text: json({ networks: [{ name: bundle.name }], actions: { version: 1, module: "./bridge-actions.js" } }) },
-    ];
+    const read = async (path) => {
+      const response = await fetch(new URL(path, import.meta.url));
+      if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
+      return response.text();
+    };
+    const files = await bundleFiles(card, docs, read);
     const blob = new Blob([makeZip(files.map((f) => ({ name: `${card.call.slug}/${f.name}`, text: f.text })))], { type: "application/zip" });
     const link = el("a", { href: URL.createObjectURL(blob), download: `${card.call.slug}-rulecard.zip` });
     document.body.append(link);
@@ -358,6 +339,32 @@ export const Builder = {
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
   },
 };
+
+// The files of the folder the builder downloads: the Rulecard, the call page with its
+// assistant, and the files it shares with the project's call sites, listed in
+// bundle-files.json (check_quote, its bridge and the runtime). read(path) returns a file
+// of the builder's site as text. tools/bundle.mjs writes the same folder in Node.
+export async function bundleFiles(card, docs, read) {
+  const bundle = buildBundle(card, docs, { quoteCheck: true });
+  const shared = JSON.parse(await read("bundle-files.json"));
+  const json = (v) => JSON.stringify(v, null, 2) + "\n";
+  return [
+    { name: "index.html", text: callPage(card, { docs, network: bundle.name }) },
+    { name: "agent-manifest.json", text: json(bundle.manifest) },
+    { name: `${bundle.name}.network.json`, text: json(bundle.network) },
+    { name: "links.json", text: json(bundle.links) },
+    { name: "rulecard.json", text: json(card) },
+    ...card.documents.map((d) => ({ name: d.file, text: docs[d.id].trim() + "\n" })),
+    // Static hosts read these and send the CORS header other sites need.
+    { name: "vercel.json", text: json({ headers: [
+      { source: "/(.*)", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] },
+      { source: "/runtime/sandbox-worker.js", headers: [{ key: "Content-Security-Policy", value: SANDBOX_CSP }] },
+    ] }) },
+    { name: "_headers", text: `/*\n  Access-Control-Allow-Origin: *\n/runtime/sandbox-worker.js\n  Content-Security-Policy: ${SANDBOX_CSP}\n` },
+    ...await Promise.all(shared.map(async ([name, from]) => ({ name, text: await read(from) }))),
+    { name: "bridge/agent-manifest.json", text: json({ networks: [{ name: bundle.name }], actions: { version: 1, module: "./bridge-actions.js" } }) },
+  ];
+}
 
 if (typeof window !== "undefined") {
   Builder.start().catch((error) => console.error("Builder startup failed", error));

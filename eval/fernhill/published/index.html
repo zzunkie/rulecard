@@ -1,44 +1,65 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fernhill Community Data Fellowship</title>
-  <meta name="description" content="A fictional grant call whose organizer published a Rulecard made with Rulecard Builder.">
-  <style>
-    :root { --bg: #ffffff; --fg: #111827; --muted: #4b5563; --line: #e5e7eb; --accent: #0f766e; color-scheme: light; }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
-    main { max-width: 720px; margin: 0 auto; padding: 32px 16px 48px; }
-    h1 { font-size: 1.8rem; line-height: 1.25; margin: 0 0 4px; }
-    h2 { font-size: 1.15rem; margin: 28px 0 8px; }
-    .muted { color: var(--muted); }
-    a { color: var(--accent); }
-    code { font-size: 0.9em; overflow-wrap: anywhere; }
-    ul { padding-left: 1.2em; }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>Fernhill Community Data Fellowship</h1>
-    <p class="muted">Fernhill Foundation · a fictional call for the Rulecard demo</p>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fernhill Community Data Fellowship</title>
+    <meta name="description" content="The documents of the Fernhill Community Data Fellowship, with a Rulecard assistant that answers from them.">
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="page.css">
+    <link rel="stylesheet" href="assistant.css">
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <p class="kicker">Fernhill Foundation</p>
+      <h1>Fernhill Community Data Fellowship</h1>
+      <p class="deadline">Submission deadline: February 15, 2027 at 11:59 PM PST</p>
+      
+      <nav><a href="#doc-overview">Overview</a><a href="#doc-terms">Terms</a><a href="#doc-faq">FAQ</a><a href="#assistant">Ask the rules desk</a></nav>
+    </header>
+    <main class="call-layout">
 
-    <p>The Fernhill Foundation funds six community data projects a year, $5,000 each. Use public data to answer a question your neighborhood cares about, and share what you find with the people it affects.</p>
+      <div class="docs">
+<section class="doc" id="doc-overview"><h2>Overview</h2>
+<p>Applications close: February 15, 2027 at 12:00 PM Pacific Time</p>
+<p>Who can apply</p>
+<ul><li>Residents of Washington and Oregon</li><li>18 or older</li></ul>
+<p>The Fernhill Foundation funds six community data projects a year, $5,000 each. Use public data to answer a question your neighborhood cares about, and share what you find with the people it affects.</p>
+<p>What to submit</p>
+<ul><li>A project proposal of up to 500 words</li><li>A budget</li><li>Two reference letters</li></ul>
+</section>
+<section class="doc" id="doc-terms"><h2>Terms</h2>
+<ol><li>Applications must be submitted by 11:59 PM Pacific Time on February 15, 2027.</li><li>Applicants must be at least 18 years old when they apply and must reside in Washington, Oregon or Idaho.</li><li>Individuals and teams of up to three people may apply. Every team member must meet these eligibility rules.</li><li>Each application must include a project proposal of no more than 500 words and a budget. Applicants should include one reference letter.</li><li>Employees of the Fernhill Foundation and their immediate family members may not apply.</li><li>Six fellowships of $5,000 each will be awarded. Recipients will be notified by March 31, 2027.</li></ol>
+</section>
+<section class="doc" id="doc-faq"><h2>FAQ</h2>
+<p>Can I apply with a project I already started?<br>Yes. Existing projects are welcome if the fellowship funds a new phase of the work.</p>
+<p>Do I need reference letters?<br>Yes. Two reference letters are required, from people who know your work in the community.</p>
+<p>Can students apply?<br>Yes. Students and non-students can apply on the same terms.</p>
+</section>
+      </div>
+      <aside class="rulecard-files" aria-labelledby="rulecard-heading">
+        <h2 id="rulecard-heading">Rulecard</h2>
+        <p>This call publishes its rules as data and a four-agent network that answers from the official text. Its rules_desk agent routes each question to eligibility_officer, dates_officer or submission_officer as needed. Other sites' agents can call it at this folder's address followed by <code>fernhill_rulecard</code>.</p>
+        <ul>
+          <li><a href="agent-manifest.json">agent-manifest.json</a></li>
+          <li><a href="fernhill_rulecard.network.json">fernhill_rulecard.network.json</a></li>
+          <li><a href="rulecard.json">rulecard.json</a></li>
+        </ul>
+      </aside>
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask the Fernhill Community Data Fellowship rules desk</h2>
 
-    <h2>Official documents</h2>
-    <ul>
-      <li><a href="docs/overview.md">Overview</a></li>
-      <li><a href="docs/terms.md">Terms</a></li>
-      <li><a href="docs/faq.md">FAQ</a></li>
-    </ul>
-
-    <h2>Rulecard</h2>
-    <p>Where these documents differed, the foundation decided which one applies. The decisions and the rules are published as a Rulecard, with an agent that answers from the official text:</p>
-    <ul>
-      <li>To add this call in Rulecard Desk, paste this page's address: <code>https://rulecard-fernhill.vercel.app/</code></li>
-      <li><a href="rulecard.json">rulecard.json</a> and <a href="agent-manifest.json">agent-manifest.json</a></li>
-    </ul>
-    <p>Add the address to <a href="https://rulecard-desk.vercel.app/">Rulecard Desk</a> to compare this call with others and ask its agent.</p>
-  </main>
-</body>
+        <p id="assistant-status" role="status">Loading the assistant…</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+  </body>
 </html>

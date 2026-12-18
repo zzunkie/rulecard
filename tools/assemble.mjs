@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { deskHocon, deskManifest, NETWORK as DESK_NETWORK } from "../desk/network.mjs";
 import { builderHocon, builderManifest, NETWORK as BUILDER_NETWORK } from "../builder/network.mjs";
 import { labHocon, labManifest, loopBundle, NETWORK as LAB_NETWORK } from "../lab/network.mjs";
-import { callName } from "../lib/rulecard-build.js";
+import { callPage } from "../lib/call-page.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const env = process.argv[2];
@@ -33,116 +33,6 @@ const withRouter = (manifest) => (config.router
 const writeManifest = (file, manifest) => writeFileSync(file, JSON.stringify(withRouter(manifest), null, 2) + "\n");
 
 const run = (script, args) => execFileSync(process.execPath, [join(root, script), ...args], { stdio: "inherit" });
-const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-
-// A small Markdown subset: headings, paragraphs, bullet and numbered lists.
-function markdown(text, { dropTitle }) {
-  const blocks = text.trim().split(/\n\s*\n/);
-  const html = [];
-  blocks.forEach((block, i) => {
-    // Within a block, runs of "- " lines become a list, runs of "1. " lines an ordered
-    // list, a "#" line a heading, and other lines a paragraph, so a list right under a
-    // line such as "Who can participate" still renders as a list.
-    const runs = [];
-    for (const line of block.split("\n")) {
-      const kind = /^#{1,3}\s+/.test(line) ? "h" : /^-\s+/.test(line) ? "ul" : /^\d+\.\s+/.test(line) ? "ol" : "p";
-      const last = runs[runs.length - 1];
-      if (last && last.kind === kind && kind !== "h") last.lines.push(line);
-      else runs.push({ kind, lines: [line] });
-    }
-    runs.forEach((run, j) => {
-      if (run.kind === "h") {
-        const [, marks, text] = /^(#{1,3})\s+(.*)$/.exec(run.lines[0]);
-        if (dropTitle && i === 0 && j === 0 && marks === "#") return;
-        const level = Math.min(marks.length + 1, 4);
-        html.push(`<h${level}>${escapeHtml(text)}</h${level}>`);
-      } else if (run.kind === "ul") {
-        html.push(`<ul>${run.lines.map((l) => `<li>${escapeHtml(l.replace(/^-\s+/, ""))}</li>`).join("")}</ul>`);
-      } else if (run.kind === "ol") {
-        // Keep the document's own numbers: a numbered paragraph can stand alone in its block.
-        const start = Number(/^(\d+)\./.exec(run.lines[0])[1]);
-        html.push(`<ol${start === 1 ? "" : ` start="${start}"`}>${run.lines.map((l) => `<li>${escapeHtml(l.replace(/^\d+\.\s+/, ""))}</li>`).join("")}</ol>`);
-      } else {
-        html.push(`<p>${run.lines.map(escapeHtml).join("<br>")}</p>`);
-      }
-    });
-  });
-  return html.join("\n");
-}
-
-function officialPage(card, networkUrl, network, recorded) {
-  const unofficial = card.call.unofficial || null;
-  const sourceOf = (id) => unofficial?.sources?.find((s) => s.doc === id) || null;
-  const readDay = unofficial ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${unofficial.read_at}T00:00:00Z`)) : null;
-  const deadline = card.deadlines.find((d) => d.id === "submission");
-  const when = deadline
-    ? new Intl.DateTimeFormat("en-US", { timeZone: deadline.tz, year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(new Date(deadline.at))
-    : null;
-  // Show the lower-ranked pages (overview, guide) first, as a call's website does.
-  const ranked = card.documents.every((d) => d.rank != null);
-  const pageOrder = ranked ? [...card.documents].sort((a, b) => b.rank - a.rank) : card.documents;
-  const docs = pageOrder.map((d) => {
-    const text = readFileSync(join(root, "calls", card.call.slug, d.file), "utf8");
-    const src = sourceOf(d.id);
-    const from = src ? `<p class="source">Copied from <a href="${escapeHtml(src.url)}" target="_blank" rel="noopener">${escapeHtml(src.title)}</a> on Devpost${src.part ? ` (${escapeHtml(src.part)})` : ""}, read ${escapeHtml(readDay)}.</p>\n` : "";
-    return `<section class="doc" id="doc-${escapeHtml(d.id)}"><h2>${escapeHtml(d.title)}</h2>\n${from}${markdown(text, { dropTitle: true })}\n</section>`;
-  }).join("\n");
-  // An unofficial Rulecard's page exists to be asked, so its assistant comes before the copied documents.
-  const assistantSection = `      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-        <h2 id="assistant-heading">Ask the ${unofficial ? "unofficial " : ""}${escapeHtml(card.call.title)} rules desk</h2>
-        <p class="assistant-note">Set your own API key or connect Otari or OpenRouter in AI model settings below; otherwise the assistant uses Claude Haiku 5.5 on a limited free allowance.</p>
-${recorded || ""}
-        <p id="assistant-status" role="status">Loading the assistant…</p>
-        <div id="agent-app">
-          <div data-ns-slot="header"></div>
-          <div class="assistant-panels">
-            <div data-ns-slot="chat"></div>
-            <div data-ns-slot="agents"></div>
-          </div>
-          <div data-ns-slot="settings"></div>
-        </div>
-      </section>`;
-  return `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>${escapeHtml(card.call.title)}</title>
-    <meta name="description" content="${escapeHtml(unofficial ? `An unofficial Rulecard for ${callName(card)}, made from its public Devpost pages.` : `${card.call.title}, a fictional example call published with a Rulecard.`)}">
-    <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="page.css">
-    <link rel="stylesheet" href="assistant.css">
-    <script type="module" src="site.js"></script>
-  </head>
-  <body>
-    <header class="top">
-      <p class="kicker">${unofficial ? escapeHtml(unofficial.kicker || "Unofficial Rulecard · Made by an entrant") : `Fictional example call · ${escapeHtml(card.call.organizer)}`}</p>
-      <h1>${escapeHtml(card.call.title)}</h1>
-      ${when ? `<p class="deadline">${escapeHtml(deadline.label || "Deadline")}: ${escapeHtml(when)}</p>` : ""}
-      ${unofficial ? `<p class="unofficial">Made by ${escapeHtml(unofficial.publisher)} from the public Devpost pages on ${escapeHtml(readDay)}; not published or reviewed by ${escapeHtml(card.call.organizer)}. Official challenge page: <a href="${escapeHtml(card.call.official_page)}" target="_blank" rel="noopener">${escapeHtml(new URL(card.call.official_page).host)}</a>.</p>` : ""}
-      <nav>${pageOrder.map((d) => `<a href="#doc-${escapeHtml(d.id)}">${escapeHtml(d.title)}</a>`).join("")}<a href="#assistant">Ask the rules desk</a></nav>
-    </header>
-    <main class="call-layout">
-${unofficial ? assistantSection : ""}
-      <div class="docs">
-${docs}
-      </div>
-      <aside class="rulecard-files" aria-labelledby="rulecard-heading">
-        <h2 id="rulecard-heading">Rulecard</h2>
-        <p>${unofficial ? `This page publishes the call's rules as JSON data and a four-agent network that answers from the documents quoted here, ${escapeHtml(unofficial.differences || "leaving differences open where no document states which text governs")}. Its rules_desk agent routes each question to eligibility_officer, dates_officer or submission_officer as needed. Other sites' networks can link to it at` : "This call publishes its rules as data and a four-agent network that answers from the official text. Its rules_desk agent routes each question to eligibility_officer, dates_officer or submission_officer as needed. Other sites' agents can call it at"} <code>${escapeHtml(networkUrl)}</code>.</p>
-        <ul>
-          <li><a href="agent-manifest.json">agent-manifest.json</a></li>
-          <li><a href="${escapeHtml(network)}.network.json">${escapeHtml(network)}.network.json</a></li>
-          <li><a href="rulecard.json">rulecard.json</a></li>
-        </ul>
-      </aside>
-${unofficial ? "" : assistantSection}
-    </main>
-  </body>
-</html>
-`;
-}
-
 // Calls
 const deskCalls = [];
 const labCalls = [];
@@ -164,7 +54,9 @@ for (const [slug, base] of Object.entries(config.calls)) {
   cpSync(join(root, "templates", "assistant.css"), join(dest, "assistant.css"));
   // A recorded answer from the live site, shown on the page without an AI key.
   const recordedFile = join(src, "recorded-answer.html");
-  writeFileSync(join(dest, "index.html"), officialPage(card, networkUrl, network, existsSync(recordedFile) ? readFileSync(recordedFile, "utf8") : ""));
+  const docs = Object.fromEntries(card.documents.map((d) => [d.id, readFileSync(join(src, d.file), "utf8")]));
+  const recorded = existsSync(recordedFile) ? readFileSync(recordedFile, "utf8") : "";
+  writeFileSync(join(dest, "index.html"), callPage(card, { docs, network, networkUrl, recorded, fictional: !card.call.unofficial, funded: true }));
   rmSync(join(dest, "recorded-answer.html"), { force: true });
   writeManifest(join(dest, "agent-manifest.json"), JSON.parse(readFileSync(join(dest, "agent-manifest.json"), "utf8")));
   // Run the starter repository's build check on the Rulecard too. The network JSON is
@@ -172,7 +64,7 @@ for (const [slug, base] of Object.entries(config.calls)) {
   writeFileSync(join(dest, `${network}.hocon`), readFileSync(join(dest, `${network}.network.json`), "utf8"));
   run("scripts/build_network.mjs", [join(dest, `${network}.hocon`), "--manifest", join(dest, "agent-manifest.json"), "--runtime", join(dest, "runtime")]);
   // The desk lists at most four calls: the runtime asks at most four other sites per question.
-  if (!config.desk_calls || config.desk_calls.includes(slug)) deskCalls.push({ url: networkUrl, title: card.call.title });
+  if (!config.desk_calls || config.desk_calls.includes(slug)) deskCalls.push({ url: networkUrl, title: card.call.title, card });
   if (!card.call.unofficial) labCalls.push({ url: networkUrl, title: card.call.title });
 }
 
@@ -204,9 +96,21 @@ cpSync(join(root, "desk", "styles.css"), join(builder, "styles.css"));
 cpSync(join(root, "desk", "examples.json"), join(builder, "applicants.json"));
 cpSync(join(root, "lib"), join(builder, "lib"), { recursive: true });
 cpSync(join(root, "runtime"), join(builder, "runtime"), { recursive: true });
-// The download's check_quote files (builder/builder.js, QUOTE_CHECK_FILES).
+// The files a downloaded Rulecard shares with the call sites (builder/builder.js,
+// bundleFiles), as [path in the download, path on the builder site].
 cpSync(join(root, "callsite"), join(builder, "callsite"), { recursive: true });
 cpSync(join(root, "templates", "assistant.css"), join(builder, "assistant.css"));
+const listFiles = (dir, base) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => d.isDirectory() ? listFiles(join(dir, d.name), `${base}/${d.name}`) : [`${base}/${d.name}`]);
+writeFileSync(join(builder, "bundle-files.json"), JSON.stringify([
+  ["site.js", "callsite/site.js"],
+  ["page.css", "callsite/page.css"],
+  ["assistant.css", "assistant.css"],
+  ["site-actions.js", "callsite/site-actions.js"],
+  ["quote-check.js", "callsite/quote-check.js"],
+  ["bridge/bridge-actions.js", "callsite/bridge-actions.js"],
+  ["bridge/action-bridge.html", "bridge/action-bridge.html"],
+  ...listFiles(join(root, "runtime"), "runtime").sort().map((f) => [f, f]),
+], null, 2) + "\n");
 const examples = {};
 for (const slug of Object.keys(config.calls)) {
   const card = JSON.parse(readFileSync(join(root, "calls", slug, "rulecard.json"), "utf8"));

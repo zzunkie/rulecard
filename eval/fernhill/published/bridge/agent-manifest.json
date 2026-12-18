@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "fernhill_rulecard"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

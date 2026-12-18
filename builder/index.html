@@ -59,7 +59,7 @@
         </div>
         <p><button type="button" id="download">Download the Rulecard files</button></p>
         <p id="publish-status" class="warn" role="status"></p>
-        <p class="note">Unzip the download and put the files it contains in the same folder as your call page:</p>
+        <p class="note">Unzip the download. Its folder works as a call page on its own: <code>index.html</code> shows your documents with an assistant that answers from them. Publish the folder as it is, or put the other files in the folder of the call page you already have:</p>
         <ul id="publish-files" class="files"></ul>
         <p class="note">Other sites' agents fetch these files from the browser, so your host must send <code>Access-Control-Allow-Origin: *</code>. The zip includes <code>vercel.json</code> and <code>_headers</code>, which set that header on Vercel, Netlify and Cloudflare Pages. If your call page is at <code>https://organizer.example/call/</code>, your Rulecard URL is <code id="publish-address"></code>. Rulecard Desk also accepts the call page's address.</p>
       </section>
