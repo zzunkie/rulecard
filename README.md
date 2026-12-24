@@ -41,4 +41,4 @@ To deploy your own copy, add an environment to `sites.json`, then run `node tool
 
 ## License
 
-Apache License 2.0.
+Apache License 2.0 (`LICENSE`), except the copied rule documents. The Devpost texts in `calls/agenticweb/docs/`, `calls/hackout/docs/` and `calls/teensinai/docs/`, and the passages quoted from them elsewhere in this repository, belong to their organizers and are not licensed under Apache 2.0.
