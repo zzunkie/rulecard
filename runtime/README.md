@@ -117,7 +117,8 @@ Added files:
   limit and expiry, which the visitor can change on otari.ai's consent screen. It checks
   the reply's state and issuer, swaps the one-time code for a key in the visitor's
   workspace, and saves the key like a pasted one, for the API of the key's region (US or
-  EU). Sites need no app registration.
+  EU). Sites need no app registration. The sign-in starts and the code is swapped on
+  Otari's API host, `api.otari.ai`, which is also the issuer the reply must name.
 - `in-use-line.js` builds the "In use" line of ⚙ AI model settings: the provider, the
   model and the last four characters of the key the chat uses.
 - `enter-key.js` tells whether Enter in the chat box sends the message. It does not while
