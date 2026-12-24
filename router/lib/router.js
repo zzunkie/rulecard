@@ -28,7 +28,8 @@ const SITE_ORIGINS = [
   "https://rulecard-teensinai.vercel.app",
 ];
 
-const USE_YOUR_KEY = "or add your own key in ⚙ AI model settings";
+const OWN_KEY = "add your own key in ⚙ AI model settings";
+const USE_YOUR_KEY = `or ${OWN_KEY}`;
 
 /**
  * Counts model calls per visitor and in total over a sliding window. The count lives
@@ -202,8 +203,16 @@ function apiErrorResponse(err, headers) {
     return plain(429, `The AI model is busy right now. Try again in a minute, ${USE_YOUR_KEY}.`, headers);
   }
   const detail = String(err?.message || "");
-  if (err?.status === 402 || err?.type === "billing_error" || (err instanceof Anthropic.BadRequestError && /credit|billing|spend|limit/i.test(detail))) {
-    return plain(402, `This site's free AI allowance is used up. To keep asking, ${USE_YOUR_KEY.replace(/^or /, "")}.`, headers);
+  // Before the allowance check: a request over the context limit is not a used-up allowance.
+  if (err instanceof Anthropic.BadRequestError && /too long|context (limit|window)/i.test(detail)) {
+    return plain(413, "The request is too long for this site's AI model.", headers);
+  }
+  if (err?.status === 402 || err?.type === "billing_error" || (err instanceof Anthropic.BadRequestError && /credit balance|billing|usage limit|spend/i.test(detail))) {
+    return plain(402, `This site's free AI allowance is used up. To keep asking, ${OWN_KEY}.`, headers);
+  }
+  // The site's own key is missing, expired or turned off, so trying again does not help.
+  if (err?.status === 401 || err?.status === 403 || /authentication method|api key/i.test(detail)) {
+    return plain(503, `This site's free AI model is not available right now. To keep asking, ${OWN_KEY}.`, headers);
   }
   if (err instanceof Anthropic.BadRequestError) {
     return plain(400, "This site's AI model could not read the request.", headers);
@@ -216,7 +225,7 @@ function apiErrorResponse(err, headers) {
 
 export class Router {
   constructor({ client, limiter, origins } = {}) {
-    this.client = client || new Anthropic();
+    this.client = client || null; // made on the first request, so a setup error reaches the visitor as a message
     this.limiter = limiter || new RateLimiter({ windowMs: 10 * 60 * 1000, perClient: 150, total: 1500 });
     const extra = (process.env.EXTRA_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
     this.origins = new Set(origins || [...SITE_ORIGINS, ...extra]);
@@ -232,7 +241,16 @@ export class Router {
     const origin = request.headers.get("Origin") || "";
     if (!this.origins.has(origin)) return plain(403, "This router answers only Rulecard's own sites.");
     const headers = corsHeaders(origin);
+    // An error that escaped here would become the host's own HTTP 500 page without CORS
+    // headers, which the visitor's browser reports only as a failed connection.
+    try {
+      return await this.#answer(request, headers);
+    } catch (err) {
+      return apiErrorResponse(err, headers);
+    }
+  }
 
+  async #answer(request, headers) {
     const raw = await request.text();
     if (raw.length > MAX_BODY_BYTES) return plain(413, "The request is too long for this site's AI model.", headers);
     let body;
@@ -241,7 +259,7 @@ export class Router {
     } catch {
       return plain(400, "This site's AI model could not read the request.", headers);
     }
-    if (!Array.isArray(body?.messages) || !body.messages.length || body.messages.length > MAX_MESSAGES || (body.tools && (!Array.isArray(body.tools) || body.tools.length > MAX_TOOLS))) {
+    if (!Array.isArray(body?.messages) || !body.messages.length || body.messages.length > MAX_MESSAGES || body.messages.some((m) => !m || typeof m !== "object") || (body.tools && (!Array.isArray(body.tools) || body.tools.length > MAX_TOOLS))) {
       return plain(400, "This site's AI model could not read the request.", headers);
     }
 
@@ -251,6 +269,7 @@ export class Router {
     if (limited === "total") return plain(429, `This site's free AI model is busy. Try again in a few minutes, ${USE_YOUR_KEY}.`, headers);
 
     const params = toClaudeRequest(body);
+    this.client ||= new Anthropic();
     const stream = this.client.messages.stream(params, { signal: request.signal });
     // The iterator below receives any error; this listener keeps an unread one from
     // becoming an unhandled rejection.
@@ -311,7 +330,7 @@ export class Router {
           });
         } catch (err) {
           if (!(err?.name === "AbortError" || err instanceof Anthropic.APIUserAbortError)) {
-            send({ content: wroteText ? "\n\n(The answer was cut off. Try again.)" : "This site's AI model stopped before answering. Try again." }, { finish_reason: "stop" });
+            send({ content: wroteText ? "\n\n(The answer was cut off. Try again.)" : `This site's AI model stopped before answering. Try again, ${USE_YOUR_KEY}.` }, { finish_reason: "stop" });
           }
         }
         try {

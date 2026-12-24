@@ -68,6 +68,7 @@
         "title": "Fernhill Community Data Fellowship",
         "organizer": "Fernhill Foundation",
         "kind": "grant",
+        "fictional": true,
         "official_page": "https://rulecard-fernhill.vercel.app/"
       },
       "documents": [

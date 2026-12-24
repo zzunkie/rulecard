@@ -397,17 +397,36 @@ export const Desk = {
     return [...result.conditions.map((c) => (c.endsWith(".") ? c : `With ${c}.`)), ...(result.basis || [])].join(" ");
   },
 
+  // What the table says about each call, for when the assistant has no model to answer with
+  // (site.js). now is the day to judge on, today by default.
+  withoutModel(calls = Desk.calls, profile = Desk.profile, now = undefined) {
+    return calls.filter((call) => call.status === "ready").map((call) => {
+      const { card } = call.data;
+      const result = evaluateCall(card, profile, { today: now });
+      const reason = Desk.summary(result);
+      const unconfirmed = Desk.publisher(call).kind === "unconfirmed" ? " (organizer not confirmed)" : "";
+      return { title: `${card.call.title}${unconfirmed}`, verdict: VERDICT_WORDS[result.verdict], reason };
+    });
+  },
+
   precedenceLine(card, docTitle, pub) {
     const stated = card.precedence?.stated_in;
     return stated ? `Governed by ${docTitle(stated)}` : pub?.kind === "unconfirmed" ? "Settled by the Rulecard's publisher" : "Settled by the organizer";
   },
 
   // Who made a call's Rulecard, as far as the desk can tell. A card is taken at its word
-  // when it says it is unofficial or a fictional example. Otherwise it counts as the
-  // organizer's only when it is served from the site its official page is on.
+  // when it says it is unofficial or a fictional example. Otherwise only a call the desk
+  // lists itself can count as the organizer's, and only when it is served from the site its
+  // official page is on. A call added by URL names its own organizer and official page, so
+  // matching addresses prove nothing there: the desk says only where the card is published.
   publisher(call) {
     const { card } = call.data;
     const host = new URL(call.url).host;
+    if (!call.listed) {
+      if (card.call.unofficial) return { kind: "unofficial", by: `the site at ${host}, whose card says it is unofficial and not from the organizer`, line: `${card.call.organizer} · unofficial Rulecard at ${host}` };
+      if (card.call.fictional) return { kind: "fictional", by: `the site at ${host}, whose card says it is a fictional example call`, line: `${card.call.organizer} · fictional example at ${host}` };
+      return { kind: "unconfirmed", by: `the site at ${host}, which is not confirmed as the organizer`, line: `Published at ${host} · names ${card.call.organizer} as organizer, not confirmed` };
+    }
     if (card.call.unofficial) return { kind: "unofficial", by: `${card.call.unofficial.publisher}, not the organizer`, line: `${card.call.organizer} · unofficial Rulecard at ${host}` };
     if (card.call.fictional) return { kind: "fictional", by: "the Rulecard project, for a fictional example call", line: `${card.call.organizer} · fictional example at ${host}` };
     const strip = (h) => h.replace(/^www\./, "");
@@ -472,7 +491,7 @@ export const Desk = {
     }
 
     const links = el("p", { class: "links" },
-      el("a", { href: call.data.official, target: "_blank", rel: "noopener", text: "Official page" }), " · ",
+      el("a", { href: call.data.official, target: "_blank", rel: "noopener", text: Desk.publisher(call).kind === "unconfirmed" ? "Page the card names as official" : "Official page" }), " · ",
       card.call.unofficial ? el("a", { href: call.data.folder, target: "_blank", rel: "noopener", text: "Unofficial Rulecard page" }) : null, card.call.unofficial ? " · " : null,
       el("a", { href: call.data.cardUrl, target: "_blank", rel: "noopener", text: "rulecard.json" }), " · ",
       el("span", { text: `Agent: ${call.url}` }));

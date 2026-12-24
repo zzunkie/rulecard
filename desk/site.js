@@ -21,6 +21,7 @@ export class AssistantMount {
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
       AssistantMount.keepSiteReplies(booted.engine, booted.trace);
+      AssistantMount.answerWithoutModel(booted.trace);
       // Without a key, and without this site's own router, the chat cannot answer yet.
       // This is the same test as the runtime's "API key required" badge in runtime/ui.js.
       const needsKey = !booted.engine.mockLLM && !booted.engine.publisherFundedLLM
@@ -101,6 +102,51 @@ export class AssistantMount {
         }
       }
     }).observe(msgs, { childList: true });
+  }
+
+  // When the model cannot answer (the free allowance is used up, say), the runtime shows the
+  // error as the chat's reply. Add what the table works out in code under it.
+  static modelFailed = false;
+
+  static answerWithoutModel(trace) {
+    trace?.addEventListener("event", ({ detail: ev }) => {
+      if (ev.kind === "model_call" && ev.phase === "end" && ev.status !== "steered") AssistantMount.modelFailed = ev.status === "error";
+    });
+    const msgs = document.querySelector("#ns-msgs");
+    if (!msgs) return;
+    new MutationObserver((records) => {
+      for (const node of records.flatMap((r) => [...r.addedNodes])) {
+        if (!(node instanceof HTMLElement) || !node.matches(".ns-msg.bot") || node.matches(".ns-consent, .ns-turn-status, .ns-linker")) continue;
+        if (!AssistantMount.modelFailed) continue;
+        AssistantMount.modelFailed = false;
+        node.append(AssistantMount.tableAnswer());
+      }
+    }).observe(msgs, { childList: true });
+  }
+
+  static tableAnswer() {
+    return AssistantMount.withoutModelElement(
+      "Without an AI model, this page can still say whether you can enter each call, from your situation in the form:",
+      Desk.withoutModel().map((r) => `${r.title}: ${r.verdict}.${r.reason ? ` ${r.reason}` : ""}`),
+      "For anything else, open Sources and details in the table, or add your own key in AI model settings and ask again.",
+    );
+  }
+
+  static withoutModelElement(heading, lines, note) {
+    const box = document.createElement("div");
+    box.className = "without-model";
+    const head = document.createElement("p");
+    head.textContent = heading;
+    const list = document.createElement("ul");
+    for (const line of lines) {
+      const item = document.createElement("li");
+      item.textContent = line;
+      list.append(item);
+    }
+    const foot = document.createElement("p");
+    foot.textContent = note;
+    box.append(head, list, foot);
+    return box;
   }
 
   static repliesElement(replies) {
