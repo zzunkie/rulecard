@@ -71,7 +71,7 @@ export class AssistantMount {
     return AssistantMount.withoutModelElement(
       "Without an AI model, this page can still show what this call's Rulecard says:",
       AssistantMount.cardLines(await response.json()),
-      "The documents on this page have the rest. To ask again, add your own key in AI model settings.",
+      "The documents on this page cover the rest.",
     );
   }
 
@@ -80,7 +80,7 @@ export class AssistantMount {
     return [
       ...(card.deadlines || []).map((d) => `${d.label || d.id}: ${when(d)}`),
       ...(card.submission || []).filter((i) => i.level === "must").map((i) => `Required: ${i.label || i.detail}`),
-      ...(card.conflicts || []).map((c) => (c.status === "open" ? `Not settled by the documents: ${c.item}` : `${c.item}: ${c.resolution}`)),
+      ...(card.conflicts || []).map((c) => (c.status === "open" ? `Documents conflict (unresolved): ${c.item}` : `Where documents differ (${c.item}): ${c.resolution}`)),
     ];
   }
 

@@ -60,7 +60,7 @@ test("a card added by URL is not the organizer's, even when it names its own sit
   assert.equal(pub.kind, "unconfirmed");
   assert.match(pub.by, /impostor\.example, which is not confirmed as the organizer/);
   assert.match(pub.line, /^Published at impostor\.example/);
-  assert.match(pub.line, /not confirmed$/);
+  assert.match(pub.line, /\(not confirmed\)$/);
 });
 
 test("a listed call is the organizer's only on its official page's site", () => {
@@ -104,12 +104,12 @@ test("Fernhill's card, manifest and agent network carry the fictional flag", () 
   for (const name of ["eligibility_sources", "dates_sources", "submission_sources"]) assert.match(sources[name], /"fictional":true/);
 });
 
-test("Fernhill's page says it is a fictional sample in its title, above its name and in a sentence", () => {
+test("Fernhill's page says it is a fictional example in its title, above its name and in a sentence", () => {
   const page = text(`${FERNHILL}/index.html`);
   assert.match(page, /<title>[^<]*\(fictional example\)<\/title>/);
   assert.match(page, /<p class="kicker">Fictional example call · Fernhill Foundation<\/p>/);
-  assert.ok(page.indexOf("This is a fictional sample call.") < page.indexOf("<main"));
-  assert.match(page, /Fernhill Foundation is not a real organizer/);
+  assert.ok(page.indexOf("This is a fictional example call.") < page.indexOf("<main"));
+  assert.match(page, /Fernhill Foundation is not a real organization/);
 });
 
 test("Fernhill's published files are what the current code writes", () => {
@@ -127,7 +127,7 @@ test("a call that is not fictional gets no fictional label", () => {
   assert.doesNotMatch(callPage(real, { docs: docsOf(FERNHILL, real), network: "x_rulecard" }), /fictional/i);
   const unofficial = load("calls/agenticweb/rulecard.json");
   const page = callPage(unofficial, { docs: docsOf("calls/agenticweb", unofficial), network: "x_rulecard" });
-  assert.doesNotMatch(page, /This is a fictional sample call/);
+  assert.doesNotMatch(page, /This is a fictional example call/);
 });
 
 // --- 3. The free model path fails with a message, and the page still helps ------------
@@ -152,7 +152,7 @@ test("a used-up allowance gives 402 and points to the visitor's own key", async 
   ]) {
     const { status, message } = await ask(failing(error));
     assert.equal(status, 402);
-    assert.match(message, /free AI allowance is used up\. To keep asking, add your own key/);
+    assert.match(message, /free AI allowance is used up\. To keep asking, add your own API key/);
   }
 });
 
@@ -166,7 +166,7 @@ test("a request that is too long or malformed is not reported as a used-up allow
 test("a missing or expired site key gives 503, and an unexpected error 502, never 500", async () => {
   const expired = await ask(failing(new Anthropic.APIError(401, "invalid x-api-key")));
   assert.equal(expired.status, 503);
-  assert.match(expired.message, /add your own key/);
+  assert.match(expired.message, /add your own API key/);
   assert.doesNotMatch(expired.message, /try again/i);
   assert.equal((await ask(undefined)).status, 503); // the stand-in SDK's constructor throws
   const unexpected = await ask({ messages: { stream: () => { throw new TypeError("boom"); } } });

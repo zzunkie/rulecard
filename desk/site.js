@@ -126,10 +126,16 @@ export class AssistantMount {
 
   static tableAnswer() {
     return AssistantMount.withoutModelElement(
-      "Without an AI model, this page can still say whether you can enter each call, from your situation in the form:",
-      Desk.withoutModel().map((r) => `${r.title}: ${r.verdict}.${r.reason ? ` ${r.reason}` : ""}`),
-      "For anything else, open Sources and details in the table, or add your own key in AI model settings and ask again.",
+      "Without an AI model, this page can still check whether you can enter each call, based on the answers in the form:",
+      Desk.withoutModel().map(AssistantMount.verdictLine),
+      "For anything else, open Sources and details in the table.",
     );
+  }
+
+  // "Yes, if you stay enrolled ...": a condition belongs to its verdict's sentence.
+  static verdictLine({ title, verdict, reason }) {
+    if (/^(If|With) /.test(reason)) return `${title}: ${verdict}, ${reason.charAt(0).toLowerCase()}${reason.slice(1)}`;
+    return `${title}: ${verdict}.${reason ? ` ${reason}` : ""}`;
   }
 
   static withoutModelElement(heading, lines, note) {

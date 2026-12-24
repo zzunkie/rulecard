@@ -28,7 +28,7 @@ const SITE_ORIGINS = [
   "https://rulecard-teensinai.vercel.app",
 ];
 
-const OWN_KEY = "add your own key in ⚙ AI model settings";
+const OWN_KEY = "add your own API key in ⚙ AI model settings";
 const USE_YOUR_KEY = `or ${OWN_KEY}`;
 
 /**
@@ -205,7 +205,7 @@ function apiErrorResponse(err, headers) {
   const detail = String(err?.message || "");
   // Before the allowance check: a request over the context limit is not a used-up allowance.
   if (err instanceof Anthropic.BadRequestError && /too long|context (limit|window)/i.test(detail)) {
-    return plain(413, "The request is too long for this site's AI model.", headers);
+    return plain(413, "The request is too long for this site's AI model. Start a new chat, or ask a shorter question.", headers);
   }
   if (err?.status === 402 || err?.type === "billing_error" || (err instanceof Anthropic.BadRequestError && /credit balance|billing|usage limit|spend/i.test(detail))) {
     return plain(402, `This site's free AI allowance is used up. To keep asking, ${OWN_KEY}.`, headers);
@@ -252,7 +252,7 @@ export class Router {
 
   async #answer(request, headers) {
     const raw = await request.text();
-    if (raw.length > MAX_BODY_BYTES) return plain(413, "The request is too long for this site's AI model.", headers);
+    if (raw.length > MAX_BODY_BYTES) return plain(413, "The request is too long for this site's AI model. Start a new chat, or ask a shorter question.", headers);
     let body;
     try {
       body = JSON.parse(raw);
